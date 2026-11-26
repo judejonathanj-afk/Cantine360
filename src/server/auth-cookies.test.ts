@@ -94,7 +94,7 @@ describe("session établissement", () => {
     expect(Number(match?.[1])).toBeLessThanOrEqual(3600);
   });
 
-  it("un login cuisine remplace la session admin du même navigateur", () => {
+  it("un login cuisine conserve la session admin du même navigateur", () => {
     const res = NextResponse.json({ ok: true });
     applyEstablishmentLoginCookies(res, "ecole", "ADMIN", "token-admin");
     applyEstablishmentLoginCookies(
@@ -106,12 +106,29 @@ describe("session établissement", () => {
     );
     const raw = res.cookies.get(ESTABLISHMENT_SESSIONS_COOKIE_NAME)?.value;
     expect(JSON.parse(raw ?? "{}")).toEqual({
+      [establishmentSessionSlotKey("ecole", "ADMIN")]: "token-admin",
       [establishmentSessionSlotKey("ecole", "KITCHEN")]: "token-cuisine",
     });
     expect(res.cookies.get(ACTIVE_ESTABLISHMENT_COOKIE_NAME)?.value).toBe(
       establishmentSessionSlotKey("ecole", "KITCHEN"),
     );
     expect(res.cookies.get(LEGACY_SESSION_COOKIE_NAME)?.value).toBe("");
+  });
+
+  it("un login admin conserve la session cuisine du même navigateur", () => {
+    const res = NextResponse.json({ ok: true });
+    applyEstablishmentLoginCookies(
+      res,
+      "ecole",
+      "ADMIN",
+      "token-admin",
+      { [establishmentSessionSlotKey("ecole", "KITCHEN")]: "token-cuisine" },
+    );
+    const raw = res.cookies.get(ESTABLISHMENT_SESSIONS_COOKIE_NAME)?.value;
+    expect(JSON.parse(raw ?? "{}")).toEqual({
+      [establishmentSessionSlotKey("ecole", "KITCHEN")]: "token-cuisine",
+      [establishmentSessionSlotKey("ecole", "ADMIN")]: "token-admin",
+    });
   });
 
   it("choisit le jeton selon la page (admin vs cuisine)", () => {

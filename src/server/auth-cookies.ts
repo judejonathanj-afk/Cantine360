@@ -257,7 +257,6 @@ export function readPlatformTokenFromCookies(
   return token && token.length > 0 ? token : null;
 }
 
-/** Un seul rôle à la fois : un login cuisine efface l’admin, et l’inverse. */
 export function keepOnlyEstablishmentRole(
   map: EstablishmentSessionsMap,
   role: EstablishmentRole,
@@ -268,6 +267,18 @@ export function keepOnlyEstablishmentRole(
     if (keyRole === role && token.length > 0) next[key] = token;
   }
   return next;
+}
+
+function persistMaxAgeForSessionsMap(
+  map: EstablishmentSessionsMap,
+  fallbackRole: EstablishmentRole,
+): number {
+  let maxAge = establishmentSessionMaxAge(fallbackRole);
+  for (const key of Object.keys(map)) {
+    const { role } = parseEstablishmentSessionSlotKey(key);
+    if (role) maxAge = Math.max(maxAge, establishmentSessionMaxAge(role));
+  }
+  return maxAge;
 }
 
 export function buildEstablishmentSessionCookieWrites(
@@ -281,12 +292,14 @@ export function buildEstablishmentSessionCookieWrites(
   maxAge: number;
 } {
   const slot = establishmentSessionSlotKey(establishmentId, role);
-  const map: EstablishmentSessionsMap = { [slot]: token };
-  void priorMap;
+  const merged: EstablishmentSessionsMap = { ...priorMap, [slot]: token };
+  delete merged[establishmentId];
+  const map = pruneEstablishmentSessionsMap(merged, slot);
+  map[slot] = token;
   return {
     map,
     activeSlot: slot,
-    maxAge: establishmentSessionMaxAge(role),
+    maxAge: persistMaxAgeForSessionsMap(map, role),
   };
 }
 
