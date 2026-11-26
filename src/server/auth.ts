@@ -4,6 +4,8 @@ import { cookies, headers } from "next/headers";
 import { db } from "@/server/db";
 import {
   ACTIVE_ESTABLISHMENT_COOKIE_NAME,
+  ESTABLISHMENT_ADMIN_COOKIE_NAME,
+  ESTABLISHMENT_KITCHEN_COOKIE_NAME,
   ESTABLISHMENT_SESSIONS_COOKIE_NAME,
   LEGACY_SESSION_COOKIE_NAME,
   PLATFORM_SESSION_COOKIE_NAME,
@@ -308,6 +310,8 @@ export async function clearSessionCookie() {
   const jar = await cookies();
   jar.set(LEGACY_SESSION_COOKIE_NAME, "", { httpOnly: true, maxAge: 0, path: "/" });
   jar.set(ESTABLISHMENT_SESSIONS_COOKIE_NAME, "", { httpOnly: true, maxAge: 0, path: "/" });
+  jar.set(ESTABLISHMENT_ADMIN_COOKIE_NAME, "", { httpOnly: true, maxAge: 0, path: "/" });
+  jar.set(ESTABLISHMENT_KITCHEN_COOKIE_NAME, "", { httpOnly: true, maxAge: 0, path: "/" });
   jar.set(ACTIVE_ESTABLISHMENT_COOKIE_NAME, "", { httpOnly: true, maxAge: 0, path: "/" });
   jar.set(PLATFORM_SESSION_COOKIE_NAME, "", { httpOnly: true, maxAge: 0, path: "/" });
 }

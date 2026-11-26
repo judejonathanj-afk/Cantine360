@@ -6,6 +6,8 @@ import {
   applyEstablishmentLogoutCookies,
   ESTABLISHMENT_ADMIN_SESSION_MAX_AGE,
   establishmentSessionSlotKey,
+  ESTABLISHMENT_ADMIN_COOKIE_NAME,
+  ESTABLISHMENT_KITCHEN_COOKIE_NAME,
   ESTABLISHMENT_SESSIONS_COOKIE_NAME,
   hasEstablishmentSessionPointer,
   LEGACY_SESSION_COOKIE_NAME,
@@ -13,6 +15,7 @@ import {
   parseEstablishmentSessionsCookie,
   pickEstablishmentSessionCandidate,
   pruneEstablishmentSessionsMap,
+  readEstablishmentSessionsFromCookies,
   sessionRoleForPath,
   touchEstablishmentSessionCookies,
 } from "@/server/auth-cookies";
@@ -104,11 +107,10 @@ describe("session établissement", () => {
       "token-cuisine",
       { [establishmentSessionSlotKey("ecole", "ADMIN")]: "token-admin" },
     );
-    const raw = res.cookies.get(ESTABLISHMENT_SESSIONS_COOKIE_NAME)?.value;
-    expect(JSON.parse(raw ?? "{}")).toEqual({
-      [establishmentSessionSlotKey("ecole", "ADMIN")]: "token-admin",
-      [establishmentSessionSlotKey("ecole", "KITCHEN")]: "token-cuisine",
+    expect(JSON.parse(res.cookies.get(ESTABLISHMENT_KITCHEN_COOKIE_NAME)?.value ?? "{}")).toEqual({
+      ecole: "token-cuisine",
     });
+    expect(res.cookies.get(ESTABLISHMENT_ADMIN_COOKIE_NAME)?.value).toBeUndefined();
     expect(res.cookies.get(ACTIVE_ESTABLISHMENT_COOKIE_NAME)?.value).toBe(
       establishmentSessionSlotKey("ecole", "KITCHEN"),
     );
@@ -124,11 +126,26 @@ describe("session établissement", () => {
       "token-admin",
       { [establishmentSessionSlotKey("ecole", "KITCHEN")]: "token-cuisine" },
     );
-    const raw = res.cookies.get(ESTABLISHMENT_SESSIONS_COOKIE_NAME)?.value;
-    expect(JSON.parse(raw ?? "{}")).toEqual({
-      [establishmentSessionSlotKey("ecole", "KITCHEN")]: "token-cuisine",
-      [establishmentSessionSlotKey("ecole", "ADMIN")]: "token-admin",
+    expect(JSON.parse(res.cookies.get(ESTABLISHMENT_ADMIN_COOKIE_NAME)?.value ?? "{}")).toEqual({
+      ecole: "token-admin",
     });
+    expect(res.cookies.get(ESTABLISHMENT_KITCHEN_COOKIE_NAME)?.value).toBeUndefined();
+  });
+
+  it("relit admin et cuisine depuis deux cookies distincts", () => {
+    const { map } = readEstablishmentSessionsFromCookies((name) => {
+      if (name === ESTABLISHMENT_ADMIN_COOKIE_NAME) {
+        return JSON.stringify({ ecole: "token-admin" });
+      }
+      if (name === ESTABLISHMENT_KITCHEN_COOKIE_NAME) {
+        return JSON.stringify({ ecole: "token-cuisine" });
+      }
+      return undefined;
+    });
+    expect(map[establishmentSessionSlotKey("ecole", "ADMIN")]).toBe("token-admin");
+    expect(map[establishmentSessionSlotKey("ecole", "KITCHEN")]).toBe(
+      "token-cuisine",
+    );
   });
 
   it("choisit le jeton selon la page (admin vs cuisine)", () => {
@@ -166,6 +183,8 @@ describe("session établissement", () => {
     const res = NextResponse.json({ ok: true });
     applyEstablishmentLogoutCookies(res);
     expect(res.cookies.get(ESTABLISHMENT_SESSIONS_COOKIE_NAME)?.value).toBe("");
+    expect(res.cookies.get(ESTABLISHMENT_ADMIN_COOKIE_NAME)?.value).toBe("");
+    expect(res.cookies.get(ESTABLISHMENT_KITCHEN_COOKIE_NAME)?.value).toBe("");
     expect(res.cookies.get(ACTIVE_ESTABLISHMENT_COOKIE_NAME)?.value).toBe("");
     expect(res.cookies.get(LEGACY_SESSION_COOKIE_NAME)?.value).toBe("");
   });

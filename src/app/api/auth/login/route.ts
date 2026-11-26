@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { Prisma } from "@/generated/prisma/client";
 import { signEstablishmentSession } from "@/server/auth";
 import {
@@ -145,7 +146,9 @@ export async function POST(req: Request) {
 
     const cookieHeader = req.headers.get("cookie") ?? "";
     const cookieMap = parseCookieHeader(cookieHeader);
-    const getCookie = (name: string) => cookieMap[name];
+    const jar = await cookies();
+    const getCookie = (name: string) =>
+      jar.get(name)?.value ?? cookieMap[name];
     const { map: priorSessions } = readEstablishmentSessionsFromCookies(getCookie);
 
     const res = NextResponse.json({ redirectTo });

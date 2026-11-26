@@ -5,7 +5,10 @@ import { secondsUntilJwtExpiry } from "@/server/establishmentSessionJwt";
 export const LEGACY_SESSION_COOKIE_NAME = "c360_session";
 
 export const PLATFORM_SESSION_COOKIE_NAME = "c360_platform_session";
+/** @deprecated Combiné admin+cuisine — lu en fallback, plus écrit. */
 export const ESTABLISHMENT_SESSIONS_COOKIE_NAME = "c360_establishment_sessions";
+export const ESTABLISHMENT_ADMIN_COOKIE_NAME = "c360_est_admin";
+export const ESTABLISHMENT_KITCHEN_COOKIE_NAME = "c360_est_kitchen";
 export const ACTIVE_ESTABLISHMENT_COOKIE_NAME = "c360_active_establishment";
 
 /** Alias historique — préférer les constantes dédiées ci-dessus. */
@@ -224,11 +227,38 @@ export function serializeEstablishmentSessionsCookie(
   return JSON.stringify(map);
 }
 
+export function roleSessionCookieName(role: EstablishmentRole): string {
+  return role === "ADMIN"
+    ? ESTABLISHMENT_ADMIN_COOKIE_NAME
+    : ESTABLISHMENT_KITCHEN_COOKIE_NAME;
+}
+
+function mergeRoleCookieIntoMap(
+  map: EstablishmentSessionsMap,
+  raw: string | undefined,
+  role: EstablishmentRole,
+): void {
+  const roleMap = parseEstablishmentSessionsCookie(raw);
+  for (const [key, token] of Object.entries(roleMap)) {
+    const parsed = parseEstablishmentSessionSlotKey(key);
+    const establishmentId =
+      parsed.role == null ? key : parsed.establishmentId;
+    if (!establishmentId || !token) continue;
+    map[establishmentSessionSlotKey(establishmentId, role)] = token;
+  }
+}
+
 export function readEstablishmentSessionsFromCookies(
   getCookie: (name: string) => string | undefined,
 ): { map: EstablishmentSessionsMap; activeEstablishmentId: string | null } {
   const map = parseEstablishmentSessionsCookie(
     getCookie(ESTABLISHMENT_SESSIONS_COOKIE_NAME),
+  );
+  mergeRoleCookieIntoMap(map, getCookie(ESTABLISHMENT_ADMIN_COOKIE_NAME), "ADMIN");
+  mergeRoleCookieIntoMap(
+    map,
+    getCookie(ESTABLISHMENT_KITCHEN_COOKIE_NAME),
+    "KITCHEN",
   );
   const activeEstablishmentId =
     getCookie(ACTIVE_ESTABLISHMENT_COOKIE_NAME) ?? null;
@@ -269,18 +299,6 @@ export function keepOnlyEstablishmentRole(
   return next;
 }
 
-function persistMaxAgeForSessionsMap(
-  map: EstablishmentSessionsMap,
-  fallbackRole: EstablishmentRole,
-): number {
-  let maxAge = establishmentSessionMaxAge(fallbackRole);
-  for (const key of Object.keys(map)) {
-    const { role } = parseEstablishmentSessionSlotKey(key);
-    if (role) maxAge = Math.max(maxAge, establishmentSessionMaxAge(role));
-  }
-  return maxAge;
-}
-
 export function buildEstablishmentSessionCookieWrites(
   establishmentId: string,
   role: EstablishmentRole,
@@ -299,8 +317,22 @@ export function buildEstablishmentSessionCookieWrites(
   return {
     map,
     activeSlot: slot,
-    maxAge: persistMaxAgeForSessionsMap(map, role),
+    maxAge: establishmentSessionMaxAge(role),
   };
+}
+
+function roleMapFromSessions(
+  map: EstablishmentSessionsMap,
+  role: EstablishmentRole,
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [key, token] of Object.entries(map)) {
+    const parsed = parseEstablishmentSessionSlotKey(key);
+    if (parsed.role === role && token) {
+      out[parsed.establishmentId] = token;
+    }
+  }
+  return out;
 }
 
 type CookieWriter = (
@@ -323,7 +355,12 @@ export function writeEstablishmentSessionCookies(
     priorMap,
   );
   const persist = persistCookieOptions(maxAge);
-  write(ESTABLISHMENT_SESSIONS_COOKIE_NAME, serializeEstablishmentSessionsCookie(map), persist);
+  const roleMap = roleMapFromSessions(map, role);
+  write(
+    roleSessionCookieName(role),
+    serializeEstablishmentSessionsCookie(roleMap),
+    persist,
+  );
   write(ACTIVE_ESTABLISHMENT_COOKIE_NAME, activeSlot, persist);
 }
 
@@ -334,23 +371,31 @@ export function touchEstablishmentSessionCookies(
 ): void {
   const { map, activeEstablishmentId } = readEstablishmentSessionsFromCookies(getCookie);
   if (Object.keys(map).length === 0) return;
-  let remain = ESTABLISHMENT_SESSION_MAX_AGE;
-  let readable = false;
-  for (const token of Object.values(map)) {
-    const sec = secondsUntilJwtExpiry(token);
-    if (sec == null) continue;
-    readable = true;
-    remain = Math.min(remain, sec);
+  const roles: EstablishmentRole[] = ["ADMIN", "KITCHEN"];
+  for (const role of roles) {
+    const roleMap = roleMapFromSessions(map, role);
+    if (Object.keys(roleMap).length === 0) continue;
+    let remain = establishmentSessionMaxAge(role);
+    let readable = false;
+    for (const token of Object.values(roleMap)) {
+      const sec = secondsUntilJwtExpiry(token);
+      if (sec == null) continue;
+      readable = true;
+      remain = Math.min(remain, Math.max(sec, 0));
+    }
+    if (!readable || remain <= 0) continue;
+    write(
+      roleSessionCookieName(role),
+      serializeEstablishmentSessionsCookie(roleMap),
+      persistCookieOptions(remain),
+    );
   }
-  if (!readable || remain <= 0) return;
-  const persist = persistCookieOptions(remain);
-  write(
-    ESTABLISHMENT_SESSIONS_COOKIE_NAME,
-    serializeEstablishmentSessionsCookie(map),
-    persist,
-  );
   if (activeEstablishmentId) {
-    write(ACTIVE_ESTABLISHMENT_COOKIE_NAME, activeEstablishmentId, persist);
+    write(
+      ACTIVE_ESTABLISHMENT_COOKIE_NAME,
+      activeEstablishmentId,
+      persistCookieOptions(ESTABLISHMENT_SESSION_MAX_AGE),
+    );
   }
 }
 
@@ -409,11 +454,20 @@ export function applyEstablishmentRoleLogoutCookies(
   const leftoverRole =
     parseEstablishmentSessionSlotKey(newActive ?? "").role ?? "KITCHEN";
   const persist = persistCookieOptions(establishmentSessionMaxAge(leftoverRole));
+  const remainingRoleMap = roleMapFromSessions(next, leftoverRole);
   res.cookies.set(
-    ESTABLISHMENT_SESSIONS_COOKIE_NAME,
-    serializeEstablishmentSessionsCookie(next),
-    persist,
+    roleSessionCookieName(role),
+    "",
+    { ...base, maxAge: 0 },
   );
+  if (Object.keys(remainingRoleMap).length > 0) {
+    res.cookies.set(
+      roleSessionCookieName(leftoverRole),
+      serializeEstablishmentSessionsCookie(remainingRoleMap),
+      persist,
+    );
+  }
+  res.cookies.set(ESTABLISHMENT_SESSIONS_COOKIE_NAME, "", { ...base, maxAge: 0 });
   if (newActive) {
     res.cookies.set(ACTIVE_ESTABLISHMENT_COOKIE_NAME, newActive, persist);
   } else {
@@ -434,23 +488,26 @@ export function applyEstablishmentLogoutCookies(res: NextResponse): void {
 export function hasEstablishmentSessionPointer(
   getCookie: (name: string) => string | undefined,
 ): boolean {
-  const activeId = getCookie(ACTIVE_ESTABLISHMENT_COOKIE_NAME);
-  const sessions = getCookie(ESTABLISHMENT_SESSIONS_COOKIE_NAME);
-  return Boolean(activeId || sessions);
+  return Boolean(
+    getCookie(ACTIVE_ESTABLISHMENT_COOKIE_NAME) ||
+      getCookie(ESTABLISHMENT_SESSIONS_COOKIE_NAME) ||
+      getCookie(ESTABLISHMENT_ADMIN_COOKIE_NAME) ||
+      getCookie(ESTABLISHMENT_KITCHEN_COOKIE_NAME),
+  );
 }
 
 export function establishmentSessionCookiesPresent(
   getCookie: (name: string) => string | undefined,
 ): boolean {
-  const raw = getCookie(ESTABLISHMENT_SESSIONS_COOKIE_NAME);
-  if (!raw) return hasEstablishmentSessionPointer(getCookie);
-  const map = parseEstablishmentSessionsCookie(raw);
+  const { map } = readEstablishmentSessionsFromCookies(getCookie);
   return Object.keys(map).length > 0 || hasEstablishmentSessionPointer(getCookie);
 }
 
 export function clearEstablishmentSessionCookies(res: NextResponse): void {
   const base = cookieBaseOptions();
   res.cookies.set(ESTABLISHMENT_SESSIONS_COOKIE_NAME, "", { ...base, maxAge: 0 });
+  res.cookies.set(ESTABLISHMENT_ADMIN_COOKIE_NAME, "", { ...base, maxAge: 0 });
+  res.cookies.set(ESTABLISHMENT_KITCHEN_COOKIE_NAME, "", { ...base, maxAge: 0 });
   res.cookies.set(ACTIVE_ESTABLISHMENT_COOKIE_NAME, "", { ...base, maxAge: 0 });
 }
 

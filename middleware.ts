@@ -3,6 +3,8 @@ import { jwtVerify } from "jose";
 import {
   clearEstablishmentSessionCookies,
   clearLegacySessionCookie,
+  ESTABLISHMENT_ADMIN_COOKIE_NAME,
+  ESTABLISHMENT_KITCHEN_COOKIE_NAME,
   ESTABLISHMENT_SESSIONS_COOKIE_NAME,
   hasEstablishmentSessionPointer,
   LEGACY_SESSION_COOKIE_NAME,
@@ -121,6 +123,8 @@ async function migrateLegacySessionCookie(
 
   const hasNewSessions =
     req.cookies.get(ESTABLISHMENT_SESSIONS_COOKIE_NAME)?.value ||
+    req.cookies.get(ESTABLISHMENT_ADMIN_COOKIE_NAME)?.value ||
+    req.cookies.get(ESTABLISHMENT_KITCHEN_COOKIE_NAME)?.value ||
     req.cookies.get(PLATFORM_SESSION_COOKIE_NAME)?.value;
 
   // Ne jamais recopier l’ancien cookie (souvent admin) par-dessus la session
@@ -213,9 +217,8 @@ export async function middleware(req: NextRequest) {
     keepKitchen: hasKitchen && !hasAdmin,
   });
   const res = NextResponse.redirect(url);
-  // Cookies présents mais JWT invalide / illisible : les retirer pour que le
-  // prochain PIN pose une session propre (sinon boucle « Session expirée »).
-  if (hadSession) {
+  // Ne jamais tout effacer si l’autre profil (admin / cuisine) est encore valide.
+  if (hadSession && !hasAdmin && !hasKitchen) {
     clearEstablishmentSessionCookies(res);
     clearLegacySessionCookie(res);
   }
