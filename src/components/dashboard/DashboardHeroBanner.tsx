@@ -1,6 +1,5 @@
 import { Building2 } from "lucide-react";
 import { DashboardProfileAvatar } from "@/components/dashboard/DashboardProfileAvatar";
-import { MenusCantineColorTitle } from "@/components/MenusCantineColorTitle";
 
 export function DashboardHeroBanner({
   schoolNames,
@@ -39,13 +38,6 @@ export function DashboardHeroBanner({
 
       <div className="relative z-10 px-6 py-6 sm:px-8 sm:py-7">
         <div className="min-w-0 max-w-xl lg:max-w-3xl">
-          <div className="mb-3">
-            <MenusCantineColorTitle
-              text="CANTINE360"
-              className="justify-start text-base tracking-wide md:text-lg lg:text-xl"
-            />
-          </div>
-
           <div className="flex items-center gap-4">
             {isKitchen ? (
               <DashboardProfileAvatar establishmentId={establishmentId} variant="banner" />
