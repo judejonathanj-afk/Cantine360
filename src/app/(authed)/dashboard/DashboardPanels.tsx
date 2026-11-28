@@ -66,6 +66,7 @@ import {
 } from "@/lib/scopedLevelFilter";
 import type { ReactNode } from "react";
 import type { EstablishmentEcoSettings } from "@/server/establishmentEco";
+import type { RiskyDishRow } from "@/lib/antiWasteRiskyDishes";
 
 type Totals = {
   present: number;
@@ -222,6 +223,7 @@ export default function DashboardPanels({
   antiWasteModeEnabled = false,
   antiWasteTargetGPer100 = null,
   establishmentEco = null,
+  riskyDishes = [],
 }: {
   days: 7 | 30;
   schoolNames: string[];
@@ -252,6 +254,7 @@ export default function DashboardPanels({
   antiWasteModeEnabled?: boolean;
   antiWasteTargetGPer100?: number | null;
   establishmentEco?: EstablishmentEcoSettings | null;
+  riskyDishes?: RiskyDishRow[];
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -502,6 +505,8 @@ export default function DashboardPanels({
         targetGPer100={antiWasteTargetGPer100}
         pulseRows={pulseRows}
         pulseWasteRows={pulseWasteRows}
+        riskyDishes={riskyDishes}
+        showRiskyDishes={!isKitchen}
       />
 
       {!isKitchen ? (

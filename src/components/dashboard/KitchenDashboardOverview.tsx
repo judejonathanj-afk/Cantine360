@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { BarChart3, CalendarDays, Recycle, Scale, Trash2, X } from "lucide-react";
+import { BarChart3, CalendarDays, Flame, Recycle, Scale, Trash2, X } from "lucide-react";
 import { AvisDuSuiviCard } from "@/components/dashboard/AvisDuSuiviCard";
 import { ServedWasteEvolutionChart } from "@/components/dashboard/ServedWasteEvolutionChart";
 import {
@@ -12,6 +12,10 @@ import {
 } from "@/components/ui/dialog";
 import type { DashboardDayDetailRow } from "@/lib/buildDashboardDayDetailRows";
 import type { CantineServiceRow, CantineWasteDayRow } from "@/lib/cantinePulse";
+import {
+  applyRiskyDishLevel,
+  type RiskyDishRow,
+} from "@/lib/antiWasteRiskyDishes";
 import { schoolLevelLabelFr, type SchoolLevel } from "@/lib/schoolLevel";
 import { cn } from "@/lib/utils";
 import type { LevelFilterValue } from "@/lib/scopedLevelFilter";
@@ -58,6 +62,8 @@ export function KitchenDashboardOverview({
   targetGPer100,
   pulseRows = [],
   pulseWasteRows = [],
+  riskyDishes = [],
+  showRiskyDishes = false,
 }: {
   days: 7 | 30;
   levelFilter: LevelFilterValue;
@@ -66,6 +72,8 @@ export function KitchenDashboardOverview({
   targetGPer100: number | null;
   pulseRows?: CantineServiceRow[];
   pulseWasteRows?: CantineWasteDayRow[];
+  riskyDishes?: RiskyDishRow[];
+  showRiskyDishes?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const series = useMemo(
@@ -79,6 +87,10 @@ export function KitchenDashboardOverview({
     [perDayRows],
   );
   const hasData = series.some((row) => row.served > 0 || row.wasteWeightG > 0);
+  const visibleRiskyDishes = useMemo(
+    () => applyRiskyDishLevel(riskyDishes, levelFilter),
+    [riskyDishes, levelFilter],
+  );
   const totals = useMemo(() => {
     return perDayRows.reduce(
       (acc, row) => {
@@ -95,6 +107,8 @@ export function KitchenDashboardOverview({
     );
   }, [perDayRows]);
 
+  const previewDishes = visibleRiskyDishes.slice(0, 4);
+
   return (
     <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(16rem,0.8fr)]">
       <button
@@ -102,26 +116,69 @@ export function KitchenDashboardOverview({
         onClick={() => setOpen(true)}
         aria-expanded={open}
         aria-haspopup="dialog"
-        aria-label="Évolution des assiettes servies et des déchets"
+        aria-label={
+          showRiskyDishes
+            ? "Plats à risque"
+            : "Évolution des assiettes servies et des déchets"
+        }
         className="rounded-[28px] bg-white p-5 text-left shadow-[0_12px_28px_-18px_rgba(24,24,27,0.22)] ring-1 ring-zinc-100 transition-transform duration-200 ease-out hover:z-10 hover:scale-[1.03] hover:shadow-lg motion-reduce:transition-none motion-reduce:hover:scale-100"
       >
         <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 className="flex items-start gap-2.5 font-display text-lg font-extrabold tracking-tight text-zinc-950 sm:text-xl">
-              <BarChart3
-                className="mt-0.5 size-6 shrink-0 text-[#5b21b6]"
-                strokeWidth={2.25}
-                aria-hidden
-              />
-              Évolution des assiettes servies et des déchets
+              {showRiskyDishes ? (
+                <Flame
+                  className="mt-0.5 size-6 shrink-0 text-[#6d28d9]"
+                  strokeWidth={2.25}
+                  aria-hidden
+                />
+              ) : (
+                <BarChart3
+                  className="mt-0.5 size-6 shrink-0 text-[#5b21b6]"
+                  strokeWidth={2.25}
+                  aria-hidden
+                />
+              )}
+              {showRiskyDishes
+                ? "Plats à risque"
+                : "Évolution des assiettes servies et des déchets"}
             </h2>
             <p className="mt-1 text-sm font-medium text-zinc-400">
-              Portions servies, poids des déchets et g / 100 assiettes — {days} jours
+              {showRiskyDishes
+                ? `Classés du plus gourmand au plus léger — ${days} jours`
+                : `Portions servies, poids des déchets et g / 100 assiettes — ${days} jours`}
             </p>
           </div>
           <LevelBadge level={levelFilter} />
         </div>
-        {!hasData ? (
+        {showRiskyDishes ? (
+          previewDishes.length === 0 ? (
+            <p className="py-10 text-sm font-medium text-zinc-500">
+              Pas encore de classement. Dès que les menus et les pesées sont
+              saisis, les plats les plus gourmands apparaîtront ici.
+            </p>
+          ) : (
+            <ul className="space-y-2.5">
+              {previewDishes.map((dish, i) => (
+                <li
+                  key={`${dish.label}-${i}`}
+                  className="flex items-center gap-3 rounded-2xl bg-[#f5f3ff] px-3 py-2.5"
+                >
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#6d28d9] text-xs font-extrabold text-white">
+                    {i + 1}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-sm font-extrabold capitalize text-zinc-950">
+                    {dish.label}
+                  </span>
+                  <span className="shrink-0 text-sm font-extrabold tabular-nums text-[#5b21b6]">
+                    {Math.round(dish.avgWasteGPer100).toLocaleString("fr-FR")} g
+                    / 100
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )
+        ) : !hasData ? (
           <p className="py-10 text-sm font-medium text-zinc-500">
             Pas encore de données sur la période pour tracer le graphique.
           </p>
@@ -157,15 +214,22 @@ export function KitchenDashboardOverview({
             <div className="relative px-5 pb-2 pt-5 sm:px-6">
               <div className="relative flex items-start gap-3 pr-10">
                 <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#ece7fa] text-[#5b21b6] shadow-sm">
-                  <BarChart3 className="size-6" strokeWidth={2.4} aria-hidden />
+                  {showRiskyDishes ? (
+                    <Flame className="size-6" strokeWidth={2.4} aria-hidden />
+                  ) : (
+                    <BarChart3 className="size-6" strokeWidth={2.4} aria-hidden />
+                  )}
                 </span>
                 <div className="min-w-0">
                   <DialogTitle className="text-[1.75rem] font-extrabold leading-none tracking-tight text-zinc-950">
-                    Évolution des assiettes servies et des déchets
+                    {showRiskyDishes
+                      ? "Plats à risque"
+                      : "Évolution des assiettes servies et des déchets"}
                   </DialogTitle>
                   <DialogDescription className="mt-1.5 text-sm font-semibold text-zinc-800 sm:text-base">
-                    Portions servies, poids des déchets et g / 100 assiettes — {days}{" "}
-                    jours.
+                    {showRiskyDishes
+                      ? `Classés du plus gourmand au plus léger — ${days} jours.`
+                      : `Portions servies, poids des déchets et g / 100 assiettes — ${days} jours.`}
                   </DialogDescription>
                   <div className="mt-2">
                     <LevelBadge level={levelFilter} />
@@ -175,6 +239,43 @@ export function KitchenDashboardOverview({
             </div>
 
             <div className="space-y-3 px-5 pb-5 pt-3 sm:px-6">
+              {showRiskyDishes ? (
+                visibleRiskyDishes.length === 0 ? (
+                  <p className="py-8 text-center text-sm font-medium text-zinc-500">
+                    Pas encore de classement. Dès que les menus et les pesées
+                    sont saisis, les plats les plus gourmands apparaîtront ici.
+                  </p>
+                ) : (
+                  <ul className="flex flex-col gap-2.5">
+                    {visibleRiskyDishes.map((dish, i) => (
+                      <li
+                        key={`${dish.label}-${i}`}
+                        className="flex items-center gap-3 rounded-[1.25rem] bg-[#f5f3ff] px-4 py-3"
+                      >
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#6d28d9] text-sm font-extrabold text-white">
+                          {i + 1}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-base font-extrabold capitalize text-zinc-950">
+                            {dish.label}
+                          </p>
+                          <p className="text-xs font-medium text-zinc-500">
+                            {dish.serviceCount === 1
+                              ? "Vu sur 1 service"
+                              : `Vu sur ${dish.serviceCount} services`}
+                          </p>
+                        </div>
+                        <p className="shrink-0 text-right font-display text-lg font-extrabold tabular-nums text-[#5b21b6]">
+                          {Math.round(dish.avgWasteGPer100).toLocaleString("fr-FR")}
+                          <span className="ml-1 text-sm font-bold">g / 100</span>
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                )
+              ) : null}
+              {showRiskyDishes ? null : (
+              <>
               <div className="rounded-[1.5rem] bg-white px-2 py-2 sm:px-3">
                 {!hasData ? (
                   <p className="py-8 text-center text-sm font-medium text-zinc-500">
@@ -259,6 +360,8 @@ export function KitchenDashboardOverview({
                   </p>
                 </div>
               </div>
+              </>
+              )}
             </div>
           </div>
         </DialogContent>
