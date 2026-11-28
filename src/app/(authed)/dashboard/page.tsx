@@ -709,6 +709,7 @@ async function renderDashboard({
       antiWasteTargetGPer100={antiWasteTargetGPer100}
       establishmentEco={establishment}
       riskyDishes={riskyDishes}
+    />
   );
 }
 
