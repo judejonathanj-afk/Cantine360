@@ -16,16 +16,18 @@ export function MenusCantineColorTitle({
   text = DEFAULT_TEXT,
   className,
   tone = "color",
+  as: Tag = "h1",
 }: {
   text?: string;
   className?: string;
   tone?: "color" | "black";
+  as?: "h1" | "span" | "p";
 }) {
   let colorIndex = 0;
   const ink = "#09090b";
 
   return (
-    <h1
+    <Tag
       className={cn(
         fredoka.className,
         "flex flex-wrap items-center justify-center gap-y-1 text-4xl font-bold uppercase leading-none tracking-wide md:text-5xl lg:text-6xl",
@@ -73,6 +75,6 @@ export function MenusCantineColorTitle({
           </span>
         );
       })}
-    </h1>
+    </Tag>
   );
 }

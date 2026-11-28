@@ -18,6 +18,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { MenusCantineColorTitle } from "@/components/MenusCantineColorTitle";
 import { OfflineSyncBanner } from "@/components/service/OfflineSyncBanner";
 import { EndServiceButton } from "@/components/service/EndServiceButton";
 import {
@@ -235,10 +236,12 @@ export function AppShell({
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-black sm:h-11 sm:w-11 sm:rounded-[14px]">
                 <ChefHat className="h-5 w-5 text-[#d1f18d]" strokeWidth={2} />
               </span>
-              <span className="min-w-0 max-w-[7.5rem] xl:max-w-[12rem]">
-                <span className="block truncate text-[17px] font-extrabold uppercase tracking-[-0.04em] text-black sm:text-[19px]">
-                  Cantine360
-                </span>
+              <span className="min-w-0 max-w-[11rem] sm:max-w-none">
+                <MenusCantineColorTitle
+                  as="span"
+                  text="CANTINE360"
+                  className="justify-start flex-nowrap text-[15px] tracking-wide md:text-[17px] lg:text-[19px]"
+                />
                 <span className="mt-0.5 hidden truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-black/45 sm:block">
                   {shellRole === "ADMIN" ? "Admin" : "Cuisine"}
                   {establishmentLabel ? ` · ${establishmentLabel}` : ""}
