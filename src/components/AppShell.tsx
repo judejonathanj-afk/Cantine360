@@ -284,7 +284,10 @@ export function AppShell({
                 </Link>
               ) : null}
               {showEndServiceButton ? (
-                <EndServiceButton capsule />
+                <EndServiceButton
+                  capsule
+                  serviceId={pathnameServiceId ?? undefined}
+                />
               ) : (
                 <>
                   <button
@@ -359,7 +362,10 @@ export function AppShell({
               })}
               {showEndServiceButton ? (
                 <div className="mt-3">
-                  <EndServiceButton className="w-full rounded-full" />
+                  <EndServiceButton
+                    className="w-full rounded-full"
+                    serviceId={pathnameServiceId ?? undefined}
+                  />
                 </div>
               ) : (
                 <button

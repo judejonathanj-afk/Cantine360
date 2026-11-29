@@ -286,7 +286,7 @@ export function ServiceWasteWeightPanel({
   const parsedTotal = totalWasteFromLevels(parsedMat, parsedPrim);
 
   const bilanTips =
-    antiWasteModeEnabled && savedAck && totalSaved > 0
+    savedAck && totalSaved > 0
       ? buildEndOfServiceBilanTips({
           wasteWeightG: totalSaved,
           served: liveTotals.servedCount,
@@ -317,8 +317,22 @@ export function ServiceWasteWeightPanel({
 
   const shownTotal = parsedTotal ?? totalSaved;
 
+  useEffect(() => {
+    function openPanel() {
+      setPanelOpen(true);
+    }
+    window.addEventListener("cantine360-open-waste", openPanel);
+    if (typeof window !== "undefined" && window.location.hash === "#poids-dechets") {
+      setPanelOpen(true);
+    }
+    return () => window.removeEventListener("cantine360-open-waste", openPanel);
+  }, []);
+
   return (
-    <div className={cn("mx-auto max-w-6xl space-y-4 px-1 sm:space-y-6 sm:px-2", className)}>
+    <div
+      id="poids-dechets"
+      className={cn("mx-auto max-w-6xl scroll-mt-28 space-y-4 px-1 sm:space-y-6 sm:px-2", className)}
+    >
       <section className="overflow-hidden rounded-[28px] bg-[#0d3b2e] shadow-[0_12px_32px_rgba(13,59,46,0.28)] transition-transform duration-200 ease-out hover:z-10 hover:scale-[1.02] motion-reduce:transition-none motion-reduce:hover:scale-100">
         <button
           type="button"

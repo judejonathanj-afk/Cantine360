@@ -71,17 +71,12 @@ export default async function ServiceMenuPage({
         ),
       }));
 
-  const dishWasteHistoryByLabel = antiWaste.antiWasteModeEnabled
-    ? await getDishWasteHistoryByLabel(
-        db,
-        session.establishmentId,
-        serviceId,
-        service.mealType,
-      ).catch((e) => {
-        console.error("[service/menu] dish waste history", e);
-        return {};
-      })
-    : {};
+  const dishWasteHistoryByLabel = await getDishWasteHistoryByLabel(
+    db,
+    session.establishmentId,
+    serviceId,
+    service.mealType,
+  );
 
   const dishImpact = new Map(
     allergenSummary?.dishes.map((d) => [`${d.category}:${d.label}`, d.affectedStudents]) ?? [],

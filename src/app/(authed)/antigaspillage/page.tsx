@@ -8,7 +8,6 @@ import { wasteWeightForLevel } from "@/lib/serviceWasteByLevel";
 import { formatGroupLabel } from "@/lib/groupLabel";
 import { buildRiskyDishesRanking } from "@/lib/antiWasteRiskyDishes";
 import { mealTypeLabelFr } from "@/lib/mealType";
-import { AntiWasteModeToggle } from "@/components/admin/AntiWasteModeToggle";
 import { AntiWastePanels } from "./AntiWastePanels";
 const MENU_CATEGORY_FR: Record<string, string> = {
   STARTER: "Entrée",
@@ -51,27 +50,6 @@ function formatMissingWeighDate(date: Date): string {
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
-function AntiWasteOffHeader() {
-  return (
-    <div className="flex flex-col items-center text-center">
-      <div className="w-full">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-          Cantine 360
-        </p>
-        <h1 className="mt-2 inline-block rounded-2xl bg-white px-5 py-2 font-display text-2xl font-bold tracking-tight text-black sm:text-3xl">
-          Mode anti-gaspillage
-        </h1>
-        <p className="mt-3 w-full text-lg leading-relaxed text-black sm:text-xl">
-          Le mode anti-gaspillage aide la cuisine et la commission à réduire les
-          restes : fixez un objectif en grammes pour 100 assiettes, puis activez
-          le mode ci-dessous pour afficher la synthèse, les plats à risque,
-          l’évolution et le détail jour par jour.
-        </p>
-      </div>
-    </div>
-  );
-}
-
 export default async function AntiWastePage({
   searchParams,
 }: {
@@ -84,20 +62,6 @@ export default async function AntiWastePage({
     db,
     session.establishmentId,
   );
-
-  if (!antiWaste.antiWasteModeEnabled) {
-    return (
-      <div className="anti-waste-dash space-y-5">
-        <AntiWasteOffHeader />
-        <AntiWasteModeToggle
-          initialEnabled={antiWaste.antiWasteModeEnabled}
-          initialTargetGPer100={antiWaste.antiWasteTargetGPer100}
-          schemaReady={antiWaste.schemaReady}
-          inline
-        />
-      </div>
-    );
-  }
 
   const sp = await searchParams;
   const days = sp.days === "30" ? 30 : 7;

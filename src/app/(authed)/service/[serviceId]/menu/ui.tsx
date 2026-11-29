@@ -240,13 +240,8 @@ export function MenuEditor({
         <strong className="font-medium text-zinc-900">Ouvrez chaque rubrique</strong> pour saisir,
         puis <strong className="font-medium text-zinc-900">enregistrez en bas</strong> quand c&apos;est
         prêt.
-        {antiWasteModeEnabled ? (
-          <>
-            {" "}
-            Antigaspillage : cliquez sur la suggestion à droite pour reprendre un grammage
-            habituel.
-          </>
-        ) : null}
+        {" "}
+        Cliquez sur la suggestion à droite pour reprendre un grammage habituel.
       </p>
 
       <div className="mx-auto max-w-4xl space-y-4 px-1 sm:px-2">
@@ -303,14 +298,12 @@ export function MenuEditor({
           <div className="grid gap-3">
             {items.map((it, idx) => {
               if (it.category !== cat) return null;
-              const suggestion = antiWasteModeEnabled
-                ? resolveGrammageSuggestion({
-                    category: it.category,
-                    label: it.label,
-                    historyByLabel: dishWasteHistoryByLabel,
-                    targetGPer100,
-                  })
-                : null;
+              const suggestion = resolveGrammageSuggestion({
+                category: it.category,
+                label: it.label,
+                historyByLabel: dishWasteHistoryByLabel,
+                targetGPer100,
+              });
               return (
                 <div
                   key={`${cat}-${idx}`}
@@ -532,12 +525,6 @@ export function MenuEditor({
                       >
                         Casher
                       </button>
-                    </div>
-                  </div>
-
-                  <div className="mt-6 flex justify-end border-t border-white/15 pt-4">
-                    <button
-                      type="button"
                       onClick={() => closeCategory(cat)}
                       className="rounded-xl border border-emerald-700 bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition duration-200 hover:scale-105 hover:bg-emerald-700 active:bg-emerald-800"
                     >

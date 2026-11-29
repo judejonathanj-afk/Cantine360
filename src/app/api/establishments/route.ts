@@ -6,6 +6,7 @@ import {
 } from "@/lib/platformEstablishment";
 import { hashEstablishmentPin } from "@/lib/pinHash";
 import { db } from "@/server/db";
+import { DEFAULT_ANTI_WASTE_TARGET_G_PER_100 } from "@/lib/defaultAntiWaste";
 
 const CreateSchema = z.object({
   name: z.string().trim().min(1).max(120),
@@ -63,6 +64,8 @@ export async function POST(req: Request) {
         slug,
         adminPin: adminPinHash,
         kitchenPin: kitchenPinHash,
+        antiWasteModeEnabled: true,
+        antiWasteTargetGPer100: DEFAULT_ANTI_WASTE_TARGET_G_PER_100,
       },
       select: {
         id: true,

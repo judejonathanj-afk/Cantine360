@@ -505,9 +505,8 @@ export function buildCantinePulseSituationConclusion(
     return {
       situation:
         "Données insuffisantes sur la période : renseignez présents, portions servies et poids des déchets en fin de service pour obtenir une conclusion fiable.",
-      antiWaste: opts.antiWasteModeEnabled
-        ? "Le mode Antigaspillage est activé ; il pourra comparer vos pesées à l’objectif dès que les services seront complets."
-        : null,
+      antiWaste:
+        "Les pesées de fin de service permettront de comparer les déchets à l’objectif (g / 100 assiettes).",
     };
   }
 
@@ -562,15 +561,12 @@ export function buildCantinePulseSituationConclusion(
     }
   }
 
-  let antiWaste: string | null = null;
-  if (opts.antiWasteModeEnabled) {
-    const gPer100 =
-      curr.served > 0 && curr.wasteWeightG > 0
-        ? curr.wasteGramsPer100Served
-        : null;
-    const status = antiWasteStatus(gPer100, opts.antiWasteTargetGPer100 ?? null);
-    antiWaste = `Antigaspillage — ${status.title} ${status.hint}`;
-  }
+  const gPer100 =
+    curr.served > 0 && curr.wasteWeightG > 0
+      ? curr.wasteGramsPer100Served
+      : null;
+  const status = antiWasteStatus(gPer100, opts.antiWasteTargetGPer100 ?? null);
+  const antiWaste = `${status.title} ${status.hint}`;
 
   return {
     situation: sentences.join(" "),

@@ -31,6 +31,9 @@ import { DashboardHeroBanner } from "@/components/dashboard/DashboardHeroBanner"
 import { KitchenDashboardKpis } from "@/components/dashboard/KitchenDashboardKpis";
 import { DashboardExploreIntro } from "@/components/dashboard/DashboardExploreIntro";
 import { KitchenDashboardOverview } from "@/components/dashboard/KitchenDashboardOverview";
+import { MayorWasteCard } from "@/components/dashboard/MayorWasteCard";
+import { buildMayorWasteSnapshot } from "@/lib/mayorWasteSnapshot";
+import { DEFAULT_ANTI_WASTE_TARGET_G_PER_100 } from "@/lib/defaultAntiWaste";
 import { DashboardInsightCard } from "@/components/dashboard/DashboardDesignShell";
 import {
   buildWasteEvolutionSeries,
@@ -482,6 +485,20 @@ export default function DashboardPanels({
       </div>
 
       <div className="dashboard-v2-fade space-y-5">
+      {!isKitchen ? (
+        <MayorWasteCard
+          establishmentLabel={establishmentLabel}
+          snap={buildMayorWasteSnapshot({
+            days,
+            totalWasteWeightG,
+            wasteGramsPer100Served,
+            targetGPer100:
+              antiWasteTargetGPer100 ?? DEFAULT_ANTI_WASTE_TARGET_G_PER_100,
+            servicesWithWaste,
+          })}
+        />
+      ) : null}
+
       <KitchenDashboardKpis
         days={days}
         levelFilter={levelFilter}

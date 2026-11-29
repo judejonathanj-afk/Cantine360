@@ -98,8 +98,7 @@ export default async function ServicePage({
     classCards.map((card) => [card.groupId, card.level]),
   );
 
-  const kitchenAdvice = antiWaste.antiWasteModeEnabled
-    ? await getAntiWasteKitchenAdvice({
+  const kitchenAdvice = await getAntiWasteKitchenAdvice({
         db,
         establishmentId: session.establishmentId,
         serviceId,
@@ -116,8 +115,7 @@ export default async function ServicePage({
       }).catch((e) => {
         console.error("[service] kitchen advice", e);
         return null;
-      })
-    : null;
+      });
 
   return (
     <div className="-mt-3 space-y-6 md:-mt-5">

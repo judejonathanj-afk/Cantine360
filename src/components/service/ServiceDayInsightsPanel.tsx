@@ -53,7 +53,7 @@ export function ServiceDayInsightsPanel({
     allergenSummary.groups.some((g) =>
       g.students.some((s) => studentHasAnyDiet(s) || s.dietAffectedByMenu),
     );
-  const showAntiWaste = antiWasteModeEnabled && kitchenAdvice != null;
+  const showAntiWaste = kitchenAdvice != null;
 
   const dietList = useDietStudentsList({
     groups: allergenSummary?.groups ?? [],

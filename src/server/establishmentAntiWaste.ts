@@ -1,4 +1,5 @@
 import type { PrismaClient } from "@/generated/prisma/client";
+import { DEFAULT_ANTI_WASTE_TARGET_G_PER_100 } from "@/lib/defaultAntiWaste";
 
 export type EstablishmentAntiWasteSettings = {
   antiWasteModeEnabled: boolean;
@@ -25,7 +26,7 @@ function mapSettings(row: {
     antiWasteModeEnabled: Boolean(row.antiWasteModeEnabled),
     antiWasteTargetGPer100:
       row.antiWasteTargetGPer100 == null
-        ? null
+        ? DEFAULT_ANTI_WASTE_TARGET_G_PER_100
         : Number(row.antiWasteTargetGPer100),
     schemaReady: true,
   };
@@ -50,7 +51,7 @@ export async function getEstablishmentAntiWasteSettings(
     if (!row) {
       return {
         antiWasteModeEnabled: false,
-        antiWasteTargetGPer100: null,
+        antiWasteTargetGPer100: DEFAULT_ANTI_WASTE_TARGET_G_PER_100,
         schemaReady: true,
       };
     }
@@ -59,7 +60,7 @@ export async function getEstablishmentAntiWasteSettings(
     if (!isMissingAntiWasteColumns(e)) throw e;
     return {
       antiWasteModeEnabled: false,
-      antiWasteTargetGPer100: null,
+      antiWasteTargetGPer100: DEFAULT_ANTI_WASTE_TARGET_G_PER_100,
       schemaReady: false,
     };
   }
