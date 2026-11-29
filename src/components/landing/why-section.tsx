@@ -4,15 +4,15 @@ import { Reveal } from "./reveal";
 const actions = [
   {
     icon: Utensils,
-    label: "Se servir de plus petites portions et se resservir si besoin",
+    label: "Consigne du lendemain : −15 % de grammage si le plat a trop jeté, RAB encouragé",
   },
   {
     icon: Scale,
-    label: "Peser les déchets pour sensibiliser toute l’école",
+    label: "Peser en fin de service — sans pesée, le service ne se clôture pas",
   },
   {
     icon: Recycle,
-    label: "Donner les invendus à des associations ou au compost",
+    label: "Trois chiffres pour la collectivité : kg, € denrée, écart à l’objectif",
   },
 ];
 

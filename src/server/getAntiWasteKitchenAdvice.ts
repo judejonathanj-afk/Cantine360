@@ -10,6 +10,7 @@ import {
   buildRiskyDishesRanking,
   buildTodayRiskyDishAlert,
 } from "@/lib/antiWasteRiskyDishes";
+import { buildTomorrowKitchenOrder } from "@/lib/tomorrowKitchenOrder";
 import { totalGrammagePerPlate } from "@/lib/serviceGrammage";
 import { wasteWeightForLevel } from "@/lib/serviceWasteByLevel";
 
@@ -175,6 +176,7 @@ export async function getAntiWasteKitchenAdvice(input: {
     level: "MATERNELLE" | "PRIMAIRE";
   }[];
   targetGPer100: number | null;
+  gramsPer100Today?: number | null;
 }): Promise<AntiWasteKitchenAdvice> {
   const { start, endExclusive } = historyWindow(input.serviceDate);
   const pastServices = await readPastServices(input.db, {
@@ -221,13 +223,22 @@ export async function getAntiWasteKitchenAdvice(input: {
     { limit: 8, preferMain: true },
   );
 
+  const riskyDishAlert = buildTodayRiskyDishAlert(
+    ranking,
+    currentMainLabels,
+    currentLabels,
+    { topN: 5 },
+  );
+
   return {
     ...advice,
-    riskyDishAlert: buildTodayRiskyDishAlert(
+    riskyDishAlert,
+    tomorrowOrder: buildTomorrowKitchenOrder({
       ranking,
       currentMainLabels,
-      currentLabels,
-      { topN: 5 },
-    ),
+      currentMenuLabels: currentLabels,
+      gramsPer100Today: input.gramsPer100Today ?? null,
+      targetGPer100: input.targetGPer100,
+    }),
   };
 }

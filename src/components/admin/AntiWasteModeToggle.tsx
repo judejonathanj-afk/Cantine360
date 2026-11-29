@@ -62,7 +62,7 @@ export function AntiWasteModeToggle({
     if (savingRef.current || busy) return;
     if (!schemaReady) {
       setMsg(
-        "Base non à jour — exécutez npm run prisma:deploy avant d’activer le mode.",
+        "Base non à jour — exécutez npm run prisma:deploy avant d’enregistrer l’objectif.",
       );
       return;
     }
@@ -115,8 +115,8 @@ export function AntiWasteModeToggle({
       }
       setMsg(
         confirmedEnabled
-          ? "Mode activé pour cet établissement — reste actif jusqu’à désactivation."
-          : "Mode désactivé pour cet établissement.",
+          ? "Objectif collectivité actif pour cet établissement."
+          : "Tableau de bord détaillé en pause — pesée et consigne cuisine restent en place.",
       );
       router.refresh();
     } catch {
@@ -132,7 +132,7 @@ export function AntiWasteModeToggle({
       type="button"
       role="switch"
       aria-checked={enabled}
-      aria-label="Activation du mode anti-gaspillage"
+      aria-label="Objectif antigaspillage collectivité"
       disabled={busy || !schemaReady}
       onClick={() => void save(!enabled)}
       className={cn(
@@ -161,12 +161,12 @@ export function AntiWasteModeToggle({
             enabled ? "bg-emerald-600" : "bg-zinc-600",
           )}
         >
-          {enabled ? "Mode activé" : "Activation du mode"}
+          {enabled ? "Objectif actif" : "Objectif en pause"}
         </p>
         <p className="min-w-0 flex-1 text-sm font-medium leading-snug text-zinc-800">
           {enabled
-            ? "Activé pour cet établissement — reste actif jusqu’à désactivation manuelle."
-            : "Désactivé. Activez pour suivre le gaspillage de cet établissement."}
+            ? "Plafond g / 100 suivi pour la collectivité. La cuisine pèse et reçoit une consigne dans tous les cas."
+            : "Le tableau détaillé est en pause. Pesée, consigne −15 % et g / 100 restent disponibles en cuisine."}
         </p>
         {switchBtn}
       </div>
@@ -191,12 +191,12 @@ export function AntiWasteModeToggle({
               enabled ? "bg-emerald-600" : "bg-zinc-600",
             )}
           >
-            {enabled ? "Mode activé" : "Activation du mode"}
+            {enabled ? "Objectif actif" : "Objectif en pause"}
           </p>
           <p className="mt-1 text-base font-medium leading-snug text-zinc-950">
             {enabled
-              ? "Activé pour cet établissement — reste actif jusqu’à désactivation manuelle."
-              : "Désactivé. Activez pour suivre le gaspillage de cet établissement."}
+              ? "Plafond g / 100 suivi pour la collectivité. La cuisine pèse et reçoit une consigne dans tous les cas."
+              : "Le tableau détaillé est en pause. Pesée, consigne −15 % et g / 100 restent disponibles en cuisine."}
           </p>
           <p className="mt-1 text-sm font-semibold text-zinc-950">
             Réglage indépendant : n’affecte pas les autres établissements.
@@ -228,8 +228,7 @@ export function AntiWasteModeToggle({
         </p>
       ) : null}
 
-      {enabled ? (
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 text-zinc-950">
+      <div className="rounded-2xl border border-zinc-200 bg-white p-5 text-zinc-950">
           <div className="flex items-center gap-2">
             <p className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.12em] text-white">
               <Target className="size-3.5" aria-hidden />
@@ -317,7 +316,6 @@ export function AntiWasteModeToggle({
             ) : null}
           </div>
         </div>
-      ) : null}
     </>
   );
 

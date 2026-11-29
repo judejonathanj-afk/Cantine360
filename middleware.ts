@@ -148,7 +148,8 @@ export async function middleware(req: NextRequest) {
     pathname.startsWith("/api/cantine-guard") ||
     pathname.startsWith("/api/establishments") ||
     pathname === "/login" ||
-    pathname === "/"
+    pathname === "/" ||
+    pathname === "/parlement"
   ) {
     return NextResponse.next();
   }

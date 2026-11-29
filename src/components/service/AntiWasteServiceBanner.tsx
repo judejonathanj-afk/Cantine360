@@ -1,6 +1,7 @@
 import { AlertTriangle, Recycle, Baby, GraduationCap, Lightbulb } from "lucide-react";
 import type { AntiWasteKitchenAdvice } from "@/lib/antiWasteKitchenAdvice";
 import { ServiceInsightCard } from "@/components/service/ServiceInsightCard";
+import { TomorrowKitchenOrderCard } from "@/components/service/TomorrowKitchenOrderCard";
 import { cn } from "@/lib/utils";
 
 export function AntiWasteServiceBanner({
@@ -51,11 +52,14 @@ export function AntiWasteServiceBanner({
         "Portions du jour"
       );
 
+    const order = advice.tomorrowOrder ?? null;
+
     if (asConclusion) {
       const actionText =
-        alertAction && alertAction.length > 0
+        order?.action ??
+        (alertAction && alertAction.length > 0
           ? alertAction.charAt(0).toUpperCase() + alertAction.slice(1)
-          : null;
+          : null);
 
       return (
         <div
@@ -73,26 +77,18 @@ export function AntiWasteServiceBanner({
             </span>
             <div className="min-w-0 flex-1">
               <h2 className="text-sm font-bold leading-snug text-emerald-800">
-                Service enregistré
+                Consigne pour demain
               </h2>
               <p className="mt-0.5 text-xs leading-snug text-zinc-500">
-                Antigaspillage — conclusion du service
+                {order?.headline ?? "Après pesée"}
               </p>
             </div>
           </div>
 
-          {alert ? (
-            <div
-              className="mt-2.5 rounded-lg border border-rose-200/90 bg-rose-50 px-2.5 py-2 text-xs leading-relaxed text-rose-950"
-              role="status"
-            >
-              <p className="font-semibold leading-snug">
-                Plat à risque n°{alert.rank} : « {alert.label} »
-              </p>
-              {actionText ? (
-                <p className="mt-1.5 text-rose-900/95">{actionText}</p>
-              ) : null}
-            </div>
+          {actionText ? (
+            <p className="mt-2.5 text-xs font-semibold leading-relaxed text-zinc-800">
+              {actionText}
+            </p>
           ) : (
             <div className="mt-2.5 space-y-1.5 text-xs leading-snug text-zinc-700">
               <div className="text-lg font-extrabold text-zinc-900">{gramsMetric}</div>
@@ -109,14 +105,18 @@ export function AntiWasteServiceBanner({
         dense
         embedded={embedded}
         icon={Recycle}
-        title="Antigaspillage"
+        title={order?.kicker ?? "Consigne du service"}
         subtitle={
           advice.totalPlannedKgLabel
             ? `~${advice.totalPlannedKgLabel} au total`
             : "Repères mat. / prim."
         }
         metric={
-          alert ? (
+          order ? (
+            <span className="text-sm font-semibold leading-snug text-zinc-900">
+              {order.headline}
+            </span>
+          ) : alert ? (
             <span className="text-sm font-semibold leading-snug text-rose-800">
               Plat à risque n°{alert.rank} : « {alert.label} »
             </span>
@@ -126,7 +126,9 @@ export function AntiWasteServiceBanner({
         }
         className={cn("h-auto", className)}
       >
-        {alert && alertAction ? (
+        {order ? (
+          <p className="line-clamp-2">{order.action}</p>
+        ) : alert && alertAction ? (
           <p className="line-clamp-2">{alertAction}</p>
         ) : (
           <>
@@ -153,11 +155,17 @@ export function AntiWasteServiceBanner({
     >
       {asConclusion ? (
         <div className="border-b border-emerald-200 bg-emerald-800 px-4 py-3 text-center text-sm font-semibold text-white sm:px-5 sm:text-base">
-          Service enregistré — conclusion Antigaspillage
+          Service enregistré — consigne pour demain
         </div>
       ) : null}
 
-      {alert ? (
+      {advice.tomorrowOrder ? (
+        <div className="px-4 pt-4 sm:px-5">
+          <TomorrowKitchenOrderCard order={advice.tomorrowOrder} />
+        </div>
+      ) : null}
+
+      {alert && !advice.tomorrowOrder ? (
         <div
           className="border-b border-rose-300/60 bg-gradient-to-r from-rose-600 to-orange-500 px-4 py-3.5 text-white sm:px-5"
           role="alert"
@@ -195,7 +203,7 @@ export function AntiWasteServiceBanner({
         </span>
         <div className="min-w-0">
           <p className="text-sm font-bold text-emerald-950 sm:text-base">
-            Portions du jour — mode Antigaspillage
+            Portions du jour
           </p>
           <p className="text-xs text-emerald-900/70 sm:text-sm">
             {asConclusion

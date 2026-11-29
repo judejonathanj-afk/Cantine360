@@ -14,13 +14,21 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <Link
-          href="/login"
-          className="group inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-sm transition-transform hover:-translate-y-0.5 hover:shadow-md"
-        >
-          Connexion établissement
-          <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-        </Link>
+        <div className="flex items-center gap-4">
+          <Link
+            href="/parlement"
+            className="hidden text-sm font-semibold text-muted-foreground transition hover:text-foreground sm:inline"
+          >
+            Collectivités
+          </Link>
+          <Link
+            href="/login"
+            className="group inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-sm transition-transform hover:-translate-y-0.5 hover:shadow-md"
+          >
+            Connexion établissement
+            <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+          </Link>
+        </div>
       </div>
     </header>
   );

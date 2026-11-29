@@ -1,4 +1,5 @@
 import { formatKgFromGrams } from "@/lib/serviceGrammage";
+import type { TomorrowKitchenOrder } from "@/lib/tomorrowKitchenOrder";
 
 /** Portion maternelle ≈ 75 % du grammage assiette (référence primaire). */
 export const MATERNELLE_PORTION_FACTOR = 0.75;
@@ -46,6 +47,7 @@ export type AntiWasteKitchenAdvice = {
     avgWasteGPer100: number;
     tip: string;
   } | null;
+  tomorrowOrder?: TomorrowKitchenOrder | null;
 };
 
 export function normalizeDishLabel(label: string): string {

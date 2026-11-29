@@ -23,6 +23,7 @@ import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { useQueuedMetrics } from "@/hooks/useQueuedMetrics";
 import { overlayQueuedCounts } from "@/lib/mergeQueuedMetrics";
 import { buildEndOfServiceBilanTips } from "@/lib/antiWasteEndOfServiceBilan";
+import { buildTomorrowKitchenOrder } from "@/lib/tomorrowKitchenOrder";
 import { AntiWasteEndOfServiceBilan } from "@/components/service/AntiWasteEndOfServiceBilan";
 import { ServiceSaisieOverlay } from "@/components/service/ServiceSaisieOverlay";
 import { WASTE_SAVED_EVENT } from "@/components/service/ServiceAntiWasteInsightPanel";
@@ -285,6 +286,10 @@ export function ServiceWasteWeightPanel({
 
   const parsedTotal = totalWasteFromLevels(parsedMat, parsedPrim);
 
+  const gramsPer100Today =
+    liveTotals.servedCount > 0 && totalSaved > 0
+      ? (totalSaved / liveTotals.servedCount) * 100
+      : null;
   const bilanTips =
     savedAck && totalSaved > 0
       ? buildEndOfServiceBilanTips({
@@ -297,6 +302,14 @@ export function ServiceWasteWeightPanel({
           allLabels,
         })
       : [];
+  const tomorrowOrder = savedAck
+    ? buildTomorrowKitchenOrder({
+        currentMainLabels: mainLabels,
+        currentMenuLabels: allLabels,
+        gramsPer100Today,
+        targetGPer100,
+      })
+    : null;
 
   const statusMessage = invalidMat || invalidPrim ? (
     "Saisissez un nombre de grammes valide"
@@ -496,8 +509,8 @@ export function ServiceWasteWeightPanel({
       </button>
     </div>
 
-    {bilanTips.length > 0 ? (
-      <AntiWasteEndOfServiceBilan tips={bilanTips} />
+    {bilanTips.length > 0 || tomorrowOrder ? (
+      <AntiWasteEndOfServiceBilan tips={bilanTips} order={tomorrowOrder} />
     ) : null}
         </div>
       </ServiceSaisieOverlay>

@@ -6,7 +6,7 @@ const features = [
   { icon: WifiOff, label: "Service terrain, y compris hors ligne" },
   { icon: Scale, label: "Déchets mat. / prim. + g / 100 assiettes" },
   { icon: LayoutDashboard, label: "Dashboard cuisine et admin" },
-  { icon: Sparkles, label: "Mode Antigaspillage (admin)" },
+  { icon: Sparkles, label: "Consigne cuisine −15 % + vue collectivité" },
 ];
 
 export function Hero() {
@@ -42,10 +42,9 @@ export function Hero() {
 
           <Reveal direction="left" delay={160}>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground text-pretty">
-              Cantine360 relie la cuisine et l&apos;administration : saisie du
-              déjeuner, pesées des déchets (maternelle / primaire), menus et
-              allergènes, tableaux de bord sur 7 ou 30 jours — pour produire et
-              servir juste ce qu&apos;il faut.
+              Pesée en fin de service, consigne du lendemain, trois chiffres
+              pour le maire. Cuisine et administration, chacun son espace —
+              pour produire et servir juste ce qu&apos;il faut.
             </p>
           </Reveal>
 
@@ -66,9 +65,9 @@ export function Hero() {
 
           <Reveal direction="up" delay={560}>
             <p className="mt-6 max-w-xl text-sm leading-relaxed text-muted-foreground">
-              Le mode Antigaspillage, activé par l&apos;admin, regroupe
-              objectif, alertes et tendances pour décider plus vite — et
-              ajuster demain la production.
+              Objectif 100 g / 100 assiettes par défaut. Si le plat jette trop :
+              −15 % de grammage dès le 1er service, surtout en maternelle, et
+              proposer le RAB. Suivi, pas un interrupteur « mode ».
             </p>
           </Reveal>
         </div>

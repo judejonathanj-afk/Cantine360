@@ -32,8 +32,10 @@ import { KitchenDashboardKpis } from "@/components/dashboard/KitchenDashboardKpi
 import { DashboardExploreIntro } from "@/components/dashboard/DashboardExploreIntro";
 import { KitchenDashboardOverview } from "@/components/dashboard/KitchenDashboardOverview";
 import { MayorWasteCard } from "@/components/dashboard/MayorWasteCard";
+import { TomorrowKitchenOrderCard } from "@/components/service/TomorrowKitchenOrderCard";
 import { buildMayorWasteSnapshot } from "@/lib/mayorWasteSnapshot";
 import { DEFAULT_ANTI_WASTE_TARGET_G_PER_100 } from "@/lib/defaultAntiWaste";
+import { buildTomorrowKitchenOrder } from "@/lib/tomorrowKitchenOrder";
 import { DashboardInsightCard } from "@/components/dashboard/DashboardDesignShell";
 import {
   buildWasteEvolutionSeries,
@@ -401,6 +403,24 @@ export default function DashboardPanels({
     );
   }
 
+  const lastKitchenDay =
+    [...perDayRows].reverse().find((row) => row.wasteWeightG > 0) ??
+    perDayRows.at(-1);
+  const kitchenTomorrowOrder = isKitchen
+    ? buildTomorrowKitchenOrder({
+        ranking: riskyDishes,
+        currentMenuLabels: lastKitchenDay?.menuSummary
+          ? lastKitchenDay.menuSummary
+              .split(/[·,]/)
+              .map((s) => s.trim())
+              .filter(Boolean)
+          : [],
+        gramsPer100Today: wasteGramsPer100Served,
+        targetGPer100:
+          antiWasteTargetGPer100 ?? DEFAULT_ANTI_WASTE_TARGET_G_PER_100,
+      })
+    : null;
+
   return (
     <div
       className={cn(
@@ -485,6 +505,9 @@ export default function DashboardPanels({
       </div>
 
       <div className="dashboard-v2-fade space-y-5">
+      {kitchenTomorrowOrder ? (
+        <TomorrowKitchenOrderCard order={kitchenTomorrowOrder} />
+      ) : null}
       {!isKitchen ? (
         <MayorWasteCard
           establishmentLabel={establishmentLabel}

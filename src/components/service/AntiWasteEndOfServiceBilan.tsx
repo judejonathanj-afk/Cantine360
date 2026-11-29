@@ -2,14 +2,18 @@
 
 import { Recycle } from "lucide-react";
 import type { EndOfServiceBilanTip } from "@/lib/antiWasteEndOfServiceBilan";
+import type { TomorrowKitchenOrder } from "@/lib/tomorrowKitchenOrder";
+import { TomorrowKitchenOrderCard } from "@/components/service/TomorrowKitchenOrderCard";
 import { cn } from "@/lib/utils";
 
 export function AntiWasteEndOfServiceBilan({
   tips,
+  order = null,
 }: {
   tips: EndOfServiceBilanTip[];
+  order?: TomorrowKitchenOrder | null;
 }) {
-  if (tips.length === 0) return null;
+  if (tips.length === 0 && !order) return null;
 
   return (
     <div
@@ -19,9 +23,11 @@ export function AntiWasteEndOfServiceBilan({
       <div className="flex items-center gap-2.5 border-b border-emerald-200 pb-2.5">
         <Recycle className="h-5 w-5 text-emerald-800" aria-hidden />
         <p className="text-base font-extrabold text-emerald-950 sm:text-lg">
-          Bilan Antigaspillage — pour demain
+          Consigne pour demain
         </p>
       </div>
+      {order ? <TomorrowKitchenOrderCard order={order} className="mt-3" /> : null}
+      {tips.length > 0 ? (
       <ol className="mt-3 list-decimal space-y-3 pl-5 text-[15px] font-semibold leading-relaxed text-zinc-900 marker:font-bold marker:text-emerald-800 sm:text-base">
         {tips.map((tip, i) => (
           <li
@@ -37,6 +43,7 @@ export function AntiWasteEndOfServiceBilan({
           </li>
         ))}
       </ol>
+      ) : null}
     </div>
   );
 }

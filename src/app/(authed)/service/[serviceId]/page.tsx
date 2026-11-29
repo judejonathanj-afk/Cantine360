@@ -98,6 +98,8 @@ export default async function ServicePage({
     classCards.map((card) => [card.groupId, card.level]),
   );
 
+  const servedTotal = classCards.reduce((sum, c) => sum + c.servedCount, 0);
+  const wasteTodayG = service.wasteWeightG ?? 0;
   const kitchenAdvice = await getAntiWasteKitchenAdvice({
         db,
         establishmentId: session.establishmentId,
@@ -112,6 +114,10 @@ export default async function ServicePage({
           level: c.level,
         })),
         targetGPer100: antiWaste.antiWasteTargetGPer100,
+        gramsPer100Today:
+          servedTotal > 0 && wasteTodayG > 0
+            ? (wasteTodayG / servedTotal) * 100
+            : null,
       }).catch((e) => {
         console.error("[service] kitchen advice", e);
         return null;

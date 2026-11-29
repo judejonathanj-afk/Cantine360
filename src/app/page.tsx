@@ -4,7 +4,7 @@ import { LandingPage } from "@/components/LandingPage";
 export const metadata: Metadata = {
   title: "Cantine360 — Moins de gaspillage à la cantine scolaire",
   description:
-    "Cantine360 relie la cuisine et l'administration : suivi des repas, pesées des déchets, menus et tableaux de bord pour produire et servir juste ce qu'il faut.",
+    "Pesée en fin de service, consigne cuisine −15 %, trois chiffres pour la collectivité. Objectif 100 g de déchets pour 100 assiettes.",
 };
 
 /** Accueil public : toujours la landing, même si une session cookie est encore active. */

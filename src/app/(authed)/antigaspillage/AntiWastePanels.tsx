@@ -440,7 +440,7 @@ export function AntiWastePanels({
           openLabel="Ouvrir Objectif à ne pas dépasser"
           overlayTitle="Objectif à ne pas dépasser"
           foldTone="forest"
-          subtitle="Fixez le plafond de déchets pour 100 assiettes servies, et activez ou désactivez le mode."
+          subtitle="Fixez le plafond de déchets pour 100 assiettes. Pesée et consigne cuisine restent toujours actives."
           hint={
             targetGPer100 != null && targetGPer100 > 0
               ? `En cours : ${fmt(Math.round(targetGPer100))} g / 100. Saisissez, enregistrez.`

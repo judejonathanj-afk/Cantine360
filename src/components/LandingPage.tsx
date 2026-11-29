@@ -3,6 +3,7 @@ import { AnimatedBackground } from "@/components/landing/animated-background";
 import { SiteHeader } from "@/components/landing/site-header";
 import { Hero } from "@/components/landing/hero";
 import { WhySection } from "@/components/landing/why-section";
+import { ParlementPitch } from "@/components/landing/parlement-pitch";
 
 /** Accueil public — design landing (Fredoka / Nunito + animations). */
 export function LandingPage() {
@@ -12,6 +13,7 @@ export function LandingPage() {
       <SiteHeader />
       <main className="relative">
         <Hero />
+        <ParlementPitch />
         <WhySection />
       </main>
       <footer className="relative mx-auto flex max-w-6xl flex-col items-center gap-2 px-5 py-10 text-center text-sm text-muted-foreground">

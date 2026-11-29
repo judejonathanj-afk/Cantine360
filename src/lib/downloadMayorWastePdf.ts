@@ -41,7 +41,7 @@ export function downloadMayorWastePdf(
   }
   doc.setFontSize(9);
   doc.text(
-    "Le coût est une estimation denrée (hors personnel). La pesée de fin de service alimente ces chiffres.",
+    "Le coût est une estimation denrée (hors personnel). La pesée de fin de service alimente ces chiffres. Consigne cuisine : −15 % de grammage dès le lendemain si l’objectif g / 100 est dépassé.",
     14,
     y + 6,
     { maxWidth: 180 },
