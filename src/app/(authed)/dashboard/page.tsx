@@ -663,7 +663,7 @@ async function renderDashboard({
       };
     }),
     antiWasteTargetGPer100,
-    { limit: 8, preferMain: true },
+    { limit: 24, preferMain: false },
   );
 
   const levelComparisonTotals = aggregateTotalsByLevel(

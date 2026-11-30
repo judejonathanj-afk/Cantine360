@@ -107,7 +107,7 @@ export function KitchenDashboardOverview({
     );
   }, [perDayRows]);
 
-  const previewDishes = visibleRiskyDishes.slice(0, 8);
+  const previewDishes = visibleRiskyDishes.slice(0, 5);
 
   return (
     <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(16rem,0.8fr)]">
@@ -178,19 +178,19 @@ export function KitchenDashboardOverview({
               saisis, les plats les plus gourmands apparaîtront ici.
             </p>
           ) : (
-            <ul className="flex min-h-0 flex-1 flex-col gap-3">
+            <ul className="flex min-h-0 flex-1 flex-col gap-1.5">
               {previewDishes.map((dish, i) => (
                 <li
                   key={`${dish.label}-${i}`}
-                  className="flex min-h-[3.75rem] flex-1 items-center gap-4 rounded-[1.35rem] bg-[#f5f3ff] px-4 py-3 sm:min-h-[4.25rem] sm:px-5 sm:py-3.5"
+                  className="flex items-center gap-2.5 rounded-xl bg-[#f5f3ff] px-3 py-2"
                 >
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#6d28d9] text-base font-extrabold text-white sm:size-12 sm:text-lg">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#6d28d9] text-[11px] font-extrabold text-white">
                     {i + 1}
                   </span>
-                  <span className="min-w-0 flex-1 text-lg font-extrabold capitalize leading-snug text-zinc-950 sm:text-xl">
+                  <span className="min-w-0 flex-1 truncate text-sm font-bold capitalize leading-snug text-zinc-950">
                     {dish.label}
                   </span>
-                  <span className="shrink-0 text-lg font-extrabold tabular-nums text-[#5b21b6] sm:text-xl">
+                  <span className="shrink-0 text-sm font-extrabold tabular-nums text-[#5b21b6]">
                     {Math.round(dish.avgWasteGPer100).toLocaleString("fr-FR")}{" "}
                     g / 100
                   </span>
@@ -223,7 +223,7 @@ export function KitchenDashboardOverview({
           className={cn(
             "z-[100] gap-0 overflow-hidden rounded-3xl border-0 p-0 shadow-[0_24px_60px_-24px_rgba(15,60,40,0.45)]",
             showRiskyDishes
-              ? "max-w-4xl sm:max-w-4xl"
+              ? "!flex max-h-[min(88vh,44rem)] max-w-4xl flex-col sm:max-w-4xl"
               : "max-w-3xl sm:max-w-3xl",
           )}
         >
@@ -235,8 +235,8 @@ export function KitchenDashboardOverview({
           >
             <X className="size-4" />
           </button>
-          <div className="relative overflow-hidden">
-            <div className="relative px-5 pb-2 pt-5 sm:px-7">
+          <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+            <div className="relative shrink-0 px-5 pb-2 pt-5 sm:px-7">
               <div className="relative flex items-start gap-3 pr-10">
                 <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#ece7fa] text-[#5b21b6] shadow-sm sm:size-14">
                   {showRiskyDishes ? (
@@ -250,7 +250,7 @@ export function KitchenDashboardOverview({
                     className={cn(
                       "font-extrabold leading-none tracking-tight text-zinc-950",
                       showRiskyDishes
-                        ? "text-3xl sm:text-4xl"
+                        ? "text-2xl sm:text-3xl"
                         : "text-[1.75rem]",
                     )}
                   >
@@ -261,7 +261,7 @@ export function KitchenDashboardOverview({
                   <DialogDescription
                     className={cn(
                       "mt-1.5 font-semibold text-zinc-800",
-                      showRiskyDishes ? "text-base sm:text-lg" : "text-sm sm:text-base",
+                      showRiskyDishes ? "text-sm sm:text-base" : "text-sm sm:text-base",
                     )}
                   >
                     {showRiskyDishes
@@ -275,7 +275,13 @@ export function KitchenDashboardOverview({
               </div>
             </div>
 
-            <div className="space-y-3 px-5 pb-6 pt-3 sm:px-7">
+            <div
+              className={cn(
+                "space-y-3 px-5 pb-6 pt-3 sm:px-7",
+                showRiskyDishes &&
+                  "h-[min(58vh,26rem)] min-h-0 flex-1 overflow-y-scroll pr-2 [scrollbar-gutter:stable] [&::-webkit-scrollbar]:w-2.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-zinc-400 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-zinc-100",
+              )}
+            >
               {showRiskyDishes ? (
                 visibleRiskyDishes.length === 0 ? (
                   <p className="py-10 text-center text-base font-medium text-zinc-500 sm:text-lg">
@@ -283,29 +289,62 @@ export function KitchenDashboardOverview({
                     sont saisis, les plats les plus gourmands apparaîtront ici.
                   </p>
                 ) : (
-                  <ul className="flex flex-col gap-3">
+                  <ul className="flex flex-col gap-2">
                     {visibleRiskyDishes.map((dish, i) => (
                       <li
                         key={`${dish.label}-${i}`}
-                        className="flex items-center gap-4 rounded-[1.35rem] bg-[#f5f3ff] px-4 py-4 sm:px-5 sm:py-5"
+                        className="rounded-xl bg-[#f5f3ff] px-3 py-2.5"
                       >
-                        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#6d28d9] text-base font-extrabold text-white sm:size-12 sm:text-lg">
-                          {i + 1}
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-xl font-extrabold capitalize leading-snug text-zinc-950 sm:text-2xl">
-                            {dish.label}
-                          </p>
-                          <p className="mt-0.5 text-sm font-medium text-zinc-500 sm:text-base">
-                            {dish.serviceCount === 1
-                              ? "Vu sur 1 service"
-                              : `Vu sur ${dish.serviceCount} services`}
+                        <div className="flex items-start gap-2.5">
+                          <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-[#6d28d9] text-[11px] font-extrabold text-white">
+                            {i + 1}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm font-extrabold capitalize leading-snug text-zinc-950 sm:text-base">
+                              {dish.label}
+                            </p>
+                            <p className="mt-0.5 text-xs font-medium text-zinc-500">
+                              {dish.serviceCount === 1
+                                ? "Vu sur 1 service"
+                                : `Vu sur ${dish.serviceCount} services`}
+                              {dish.vsTarget === "above"
+                                ? " · au-dessus de l’objectif"
+                                : dish.vsTarget === "ok"
+                                  ? " · dans l’objectif"
+                                  : ""}
+                            </p>
+                            <div className="mt-1.5 flex flex-wrap gap-1.5 text-[11px] font-semibold text-zinc-600">
+                              {dish.maternelleGPer100 != null ? (
+                                <span className="rounded-full bg-white px-2 py-0.5">
+                                  Mat. {Math.round(dish.maternelleGPer100)} g / 100
+                                </span>
+                              ) : null}
+                              {dish.primaireGPer100 != null ? (
+                                <span className="rounded-full bg-white px-2 py-0.5">
+                                  Prim. {Math.round(dish.primaireGPer100)} g / 100
+                                </span>
+                              ) : null}
+                              {dish.vsTarget === "above" ? (
+                                <span className="rounded-full bg-amber-50 px-2 py-0.5 text-amber-900">
+                                  Consigne : −15 % de grammage, RAB
+                                </span>
+                              ) : null}
+                            </div>
+                            {(dish.topClasses ?? []).length > 0 ? (
+                              <p className="mt-1 text-[11px] font-medium leading-snug text-zinc-500">
+                                Classes :{" "}
+                                {(dish.topClasses ?? [])
+                                  .slice(0, 4)
+                                  .map((cls) => cls.label)
+                                  .join(" · ")}
+                              </p>
+                            ) : null}
+                          </div>
+                          <p className="shrink-0 text-right font-display text-lg font-extrabold tabular-nums text-[#5b21b6]">
+                            {Math.round(dish.avgWasteGPer100).toLocaleString("fr-FR")}
+                            <span className="ml-0.5 text-xs font-bold">g / 100</span>
                           </p>
                         </div>
-                        <p className="shrink-0 text-right font-display text-2xl font-extrabold tabular-nums text-[#5b21b6] sm:text-3xl">
-                          {Math.round(dish.avgWasteGPer100).toLocaleString("fr-FR")}
-                          <span className="ml-1 text-base font-bold">g / 100</span>
-                        </p>
                       </li>
                     ))}
                   </ul>
