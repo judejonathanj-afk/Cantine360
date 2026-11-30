@@ -294,14 +294,12 @@ async function renderDashboard({
     throw e;
   }
 
-  const metricsForLevel = <
-    T extends { group?: { level?: string | null } },
-  >(
+  function metricsForLevel<T extends { group?: { level?: string | null } }>(
     metrics: T[],
-  ) =>
-    levelFilter === "all"
-      ? metrics
-      : metrics.filter((m) => (m.group?.level ?? "PRIMAIRE") === levelFilter);
+  ): T[] {
+    if (levelFilter === "all") return metrics;
+    return metrics.filter((m) => (m.group?.level ?? "PRIMAIRE") === levelFilter);
+  }
 
   const totals = services.reduce(
     (acc, s) => {
@@ -625,6 +623,7 @@ async function renderDashboard({
         }
       : null;
 
+  const riskyDishOptions = { limit: 24, preferMain: false };
   const riskyDishes = buildRiskyDishesRanking(
     services.map((s) => {
       const dayServed = s.metrics.reduce((sum, m) => sum + m.servedCount, 0);
@@ -663,7 +662,7 @@ async function renderDashboard({
       };
     }),
     antiWasteTargetGPer100,
-    { limit: 24, preferMain: false },
+    riskyDishOptions,
   );
 
   const levelComparisonTotals = aggregateTotalsByLevel(
