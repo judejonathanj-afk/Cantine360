@@ -35,6 +35,7 @@ import { buildDashboardDayDetailRows } from "@/lib/buildDashboardDayDetailRows";
 import { SCHOOL_LEVELS, type SchoolLevel } from "@/lib/schoolLevel";
 import { readDashboardLunches } from "@/server/dashboardLunchRead";
 import { buildRiskyDishesRanking } from "@/lib/antiWasteRiskyDishes";
+import { filterMetricsByLevel } from "@/lib/filterMetricsByLevel";
 
 function resolveMetricLevel(level?: string | null): SchoolLevel {
   return level === "MATERNELLE" ? "MATERNELLE" : "PRIMAIRE";
@@ -294,16 +295,9 @@ async function renderDashboard({
     throw e;
   }
 
-  function metricsForLevel<T extends { group?: { level?: string | null } }>(
-    metrics: T[],
-  ): T[] {
-    if (levelFilter === "all") return metrics;
-    return metrics.filter((m) => (m.group?.level ?? "PRIMAIRE") === levelFilter);
-  }
-
   const totals = services.reduce(
     (acc, s) => {
-      for (const m of metricsForLevel(s.metrics)) {
+      for (const m of filterMetricsByLevel(s.metrics, levelFilter)) {
         acc.present += m.presentCount;
         acc.served += m.servedCount;
         acc.rab += m.rabCount;
@@ -382,7 +376,7 @@ async function renderDashboard({
     for (const m of s.metrics) {
       servedShare[resolveMetricLevel(m.group?.level)] += m.servedCount;
     }
-    for (const m of metricsForLevel(s.metrics)) {
+    for (const m of filterMetricsByLevel(s.metrics, levelFilter)) {
       bucket.served += m.servedCount;
     }
     if (levelFilter === "MATERNELLE") {
@@ -485,7 +479,7 @@ async function renderDashboard({
           date: s.date,
           mealType: s.mealType,
           wasteWeightG: s.wasteWeightG,
-          metrics: metricsForLevel(s.metrics).map((m) => ({
+          metrics: filterMetricsByLevel(s.metrics, levelFilter).map((m) => ({
             presentCount: m.presentCount,
             servedCount: m.servedCount,
             rabCount: m.rabCount,
