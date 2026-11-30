@@ -305,6 +305,7 @@
 /* Dashboard admin — fond lavande */
 .dashboard-v2--admin {
   background-color: #cfc8ea;
+  overflow: visible;
 }
 
 .dashboard-v2--admin .dashboard-v2-fade {

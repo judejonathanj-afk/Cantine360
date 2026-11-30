@@ -403,6 +403,16 @@ export default function DashboardPanels({
     );
   }
 
+  const mayorSnap = !isKitchen
+    ? buildMayorWasteSnapshot({
+        days,
+        totalWasteWeightG,
+        wasteGramsPer100Served,
+        targetGPer100:
+          antiWasteTargetGPer100 ?? DEFAULT_ANTI_WASTE_TARGET_G_PER_100,
+        servicesWithWaste,
+      })
+    : null;
   const lastKitchenDay =
     [...perDayRows].reverse().find((row) => row.wasteWeightG > 0) ??
     perDayRows.at(-1);
@@ -434,7 +444,14 @@ export default function DashboardPanels({
         isKitchen={isKitchen}
         establishmentId={establishmentId}
         establishmentLabel={establishmentLabel}
+        mayorSnap={mayorSnap}
       />
+      {mayorSnap ? (
+        <MayorWasteCard
+          establishmentLabel={establishmentLabel}
+          snap={mayorSnap}
+        />
+      ) : null}
 
       <div className="flex flex-wrap items-center gap-3">
         <div
@@ -507,19 +524,6 @@ export default function DashboardPanels({
       <div className="dashboard-v2-fade space-y-5">
       {kitchenTomorrowOrder ? (
         <TomorrowKitchenOrderCard order={kitchenTomorrowOrder} />
-      ) : null}
-      {!isKitchen ? (
-        <MayorWasteCard
-          establishmentLabel={establishmentLabel}
-          snap={buildMayorWasteSnapshot({
-            days,
-            totalWasteWeightG,
-            wasteGramsPer100Served,
-            targetGPer100:
-              antiWasteTargetGPer100 ?? DEFAULT_ANTI_WASTE_TARGET_G_PER_100,
-            servicesWithWaste,
-          })}
-        />
       ) : null}
 
       <KitchenDashboardKpis

@@ -1,5 +1,6 @@
 import { Building2 } from "lucide-react";
 import { DashboardProfileAvatar } from "@/components/dashboard/DashboardProfileAvatar";
+import type { MayorWasteSnapshot } from "@/lib/mayorWasteSnapshot";
 
 export function DashboardHeroBanner({
   schoolNames,
@@ -7,12 +8,14 @@ export function DashboardHeroBanner({
   isKitchen,
   establishmentId,
   establishmentLabel = "",
+  mayorSnap = null,
 }: {
   schoolNames: string[];
   days: 7 | 30;
   isKitchen: boolean;
   establishmentId: string;
   establishmentLabel?: string;
+  mayorSnap?: MayorWasteSnapshot | null;
 }) {
   const adminWelcomeTitle = establishmentLabel
     ? `Bienvenue, espace admin — ${establishmentLabel}`
@@ -59,10 +62,37 @@ export function DashboardHeroBanner({
               <p className="mt-2 max-w-xl text-sm leading-relaxed text-zinc-600 sm:text-base">
                 {isKitchen
                   ? `Aperçu du jour et évolution des déchets sur les ${days} derniers jours.`
-                  : `Chiffres clés du déjeuner, note Cantine+ et évolution des déchets sur ${days} jours.`}
+                  : `Vue collectivité : kilos jetés, coût denrée estimé, écart à l’objectif — ${days} jours.`}
               </p>
             </div>
           </div>
+
+          {!isKitchen && mayorSnap ? (
+            <div className="mt-5 grid gap-2 sm:grid-cols-3">
+              <HeroMayorStat
+                kicker="Déchets"
+                value={`${mayorSnap.wasteKg.toLocaleString("fr-FR")} kg`}
+              />
+              <HeroMayorStat
+                kicker="Coût denrée estimé"
+                value={`${mayorSnap.euroEstimate.toLocaleString("fr-FR")} €`}
+              />
+              <HeroMayorStat
+                kicker={
+                  mayorSnap.vsTargetPct == null
+                    ? "Objectif"
+                    : mayorSnap.inTarget
+                      ? "Dans l’objectif"
+                      : "Au-dessus de l’objectif"
+                }
+                value={
+                  mayorSnap.vsTargetPct == null
+                    ? "—"
+                    : `${mayorSnap.vsTargetPct > 0 ? "+" : ""}${mayorSnap.vsTargetPct.toLocaleString("fr-FR")} %`
+                }
+              />
+            </div>
+          ) : null}
 
           {schoolNames.length > 0 ? (
             <div className="mt-5 flex flex-wrap items-center gap-2">
@@ -84,5 +114,18 @@ export function DashboardHeroBanner({
         </div>
       </div>
     </section>
+  );
+}
+
+function HeroMayorStat({ kicker, value }: { kicker: string; value: string }) {
+  return (
+    <div className="rounded-2xl bg-[#0d3b2e] px-4 py-3 text-white shadow-sm">
+      <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-white/65">
+        {kicker}
+      </p>
+      <p className="mt-1 font-display text-2xl font-extrabold tabular-nums tracking-tight">
+        {value}
+      </p>
+    </div>
   );
 }
