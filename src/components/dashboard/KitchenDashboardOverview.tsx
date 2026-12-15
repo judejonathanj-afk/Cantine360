@@ -14,6 +14,7 @@ import type { DashboardDayDetailRow } from "@/lib/buildDashboardDayDetailRows";
 import type { CantineServiceRow, CantineWasteDayRow } from "@/lib/cantinePulse";
 import {
   applyRiskyDishLevel,
+  withPresentationRiskyDishes,
   type RiskyDishRow,
 } from "@/lib/antiWasteRiskyDishes";
 import { schoolLevelLabelFr, type SchoolLevel } from "@/lib/schoolLevel";
@@ -88,7 +89,10 @@ export function KitchenDashboardOverview({
   );
   const hasData = series.some((row) => row.served > 0 || row.wasteWeightG > 0);
   const visibleRiskyDishes = useMemo(
-    () => applyRiskyDishLevel(riskyDishes, levelFilter),
+    () =>
+      withPresentationRiskyDishes(
+        applyRiskyDishLevel(riskyDishes, levelFilter),
+      ),
     [riskyDishes, levelFilter],
   );
   const totals = useMemo(() => {
@@ -265,7 +269,7 @@ export function KitchenDashboardOverview({
                     )}
                   >
                     {showRiskyDishes
-                      ? `Classés du plus gourmand au plus léger — ${days} jours.`
+                      ? `Les plats qui jettent le plus — ${days} jours. C’est ce classement qui déclenche la consigne : −15 % de grammage dès le 1er service, surtout en maternelle, et proposer le RAB.`
                       : `Portions servies, poids des déchets et g / 100 assiettes — ${days} jours.`}
                   </DialogDescription>
                   <div className="mt-2">

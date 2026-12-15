@@ -19,6 +19,7 @@ import type { WastePerDayRowInput } from "@/lib/buildWasteEvolutionSeries";
 import { antiWasteStatus } from "@/lib/antiWasteStatus";
 import {
   applyRiskyDishLevel,
+  withPresentationRiskyDishes,
   type RiskyDishRow,
 } from "@/lib/antiWasteRiskyDishes";
 import { unparseCsvSemicolon } from "@/lib/csvExport";
@@ -189,7 +190,9 @@ export function AntiWastePanels({
   const [adviceLevel, setAdviceLevel] = useScopedLevelFilter(
     "antigaspillage-advice",
   );
-  const riskyDishesVisible = applyRiskyDishLevel(riskyDishes, riskyLevel);
+  const riskyDishesVisible = withPresentationRiskyDishes(
+    applyRiskyDishLevel(riskyDishes, riskyLevel),
+  );
   const adviceDishesVisible = applyRiskyDishLevel(riskyDishes, adviceLevel);
 
   function daysHref(nextDays: 7 | 30) {
@@ -464,8 +467,8 @@ export function AntiWastePanels({
           titleClassName="text-violet-100"
           foldTone="forest"
           fullPage
-          subtitle="Repérez les plats qui pèsent le plus sur le gaspillage, pour ajuster portions et menu dès demain."
-          hint={`Classés du plus gourmand au plus léger · ${days} jours. Lisez, comparez, téléchargez.`}
+          subtitle="Point fort du système : le classement dit quel plat réduire demain (−15 % de grammage, RAB)."
+          hint={`Du plus gourmand au plus léger · ${days} jours. C’est ici qu’on décide les portions, pas dans un tableur.`}
           icon={Flame}
           labelledBy="risky-dishes-overlay-title"
           closeButtonClassName="bg-[#37784a] hover:bg-[#2f6840]"

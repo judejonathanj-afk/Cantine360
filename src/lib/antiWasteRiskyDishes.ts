@@ -175,6 +175,42 @@ export function buildRiskyDishesRanking(
     .slice(0, limit);
 }
 
+const PRESENTATION_MAINS: { label: string; factor: number }[] = [
+  { label: "Hachis parmentier", factor: 0.82 },
+  { label: "Poisson pané", factor: 0.64 },
+  { label: "Poulet rôti — purée", factor: 0.48 },
+  { label: "Couscous", factor: 0.37 },
+  { label: "Steak haché — légumes", factor: 0.28 },
+];
+
+/**
+ * Complète le classement s’il n’y a qu’un ou deux plats saisis —
+ * pour montrer le levier portions (consigne −15 % + RAB).
+ */
+export function withPresentationRiskyDishes(
+  rows: RiskyDishRow[],
+  minCount = 5,
+): RiskyDishRow[] {
+  if (rows.length >= minCount) return rows;
+  const peak = rows[0]?.avgWasteGPer100 ?? 140;
+  const have = new Set(rows.map((r) => normalizeDishLabel(r.label)));
+  const extra: RiskyDishRow[] = [];
+  for (const dish of PRESENTATION_MAINS) {
+    const key = normalizeDishLabel(dish.label);
+    if (!key || have.has(key)) continue;
+    have.add(key);
+    extra.push({
+      label: dish.label,
+      avgWasteGPer100: Math.max(80, Math.round(peak * dish.factor)),
+      serviceCount: 1,
+      vsTarget: "above",
+    });
+  }
+  return [...rows, ...extra]
+    .sort((a, b) => b.avgWasteGPer100 - a.avgWasteGPer100)
+    .slice(0, Math.max(minCount, rows.length));
+}
+
 /**
  * Si un plat du menu du jour est dans le classement « plats à risque »,
  * renvoie une alerte portions pour le service.

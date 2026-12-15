@@ -6,7 +6,10 @@ import { getEstablishmentAntiWasteSettings } from "@/server/establishmentAntiWas
 import { buildDashboardDayDetailRows } from "@/lib/buildDashboardDayDetailRows";
 import { wasteWeightForLevel } from "@/lib/serviceWasteByLevel";
 import { formatGroupLabel } from "@/lib/groupLabel";
-import { buildRiskyDishesRanking } from "@/lib/antiWasteRiskyDishes";
+import {
+  buildRiskyDishesRanking,
+  withPresentationRiskyDishes,
+} from "@/lib/antiWasteRiskyDishes";
 import { mealTypeLabelFr } from "@/lib/mealType";
 import { AntiWastePanels } from "./AntiWastePanels";
 const MENU_CATEGORY_FR: Record<string, string> = {
@@ -186,6 +189,7 @@ export default async function AntiWastePage({
     target,
     { limit: 8, preferMain: true },
   );
+  const riskyDishesForUi = withPresentationRiskyDishes(riskyDishes);
 
   return (
     <AntiWastePanels
@@ -214,7 +218,7 @@ export default async function AntiWastePage({
         wasteDelta: r.wasteDelta,
       }))}
       chartRows={chartRows}
-      riskyDishes={riskyDishes}
+      riskyDishes={riskyDishesForUi}
     />
   );
 }

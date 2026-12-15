@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   applyRiskyDishLevel,
+  withPresentationRiskyDishes,
   type RiskyDishRow,
 } from "./antiWasteRiskyDishes";
 
@@ -33,5 +34,14 @@ describe("applyRiskyDishLevel", () => {
     expect(maternelle).toHaveLength(1);
     expect(maternelle[0]?.label).toBe("salade");
     expect(maternelle[0]?.avgWasteGPer100).toBe(80);
+  });
+});
+
+describe("withPresentationRiskyDishes", () => {
+  it("complète un classement trop court", () => {
+    const filled = withPresentationRiskyDishes([dishes[0]!]);
+    expect(filled.length).toBeGreaterThanOrEqual(5);
+    expect(filled[0]?.label).toBe("salade");
+    expect(filled.some((d) => /hachis/i.test(d.label))).toBe(true);
   });
 });

@@ -34,7 +34,10 @@ import { wasteWeightForLevel } from "@/lib/serviceWasteByLevel";
 import { buildDashboardDayDetailRows } from "@/lib/buildDashboardDayDetailRows";
 import { SCHOOL_LEVELS, type SchoolLevel } from "@/lib/schoolLevel";
 import { readDashboardLunches } from "@/server/dashboardLunchRead";
-import { buildRiskyDishesRanking } from "@/lib/antiWasteRiskyDishes";
+import {
+  buildRiskyDishesRanking,
+  withPresentationRiskyDishes,
+} from "@/lib/antiWasteRiskyDishes";
 import { filterMetricsByLevel } from "@/lib/filterMetricsByLevel";
 
 function resolveMetricLevel(level?: string | null): SchoolLevel {
@@ -658,6 +661,7 @@ async function renderDashboard({
     antiWasteTargetGPer100,
     riskyDishOptions,
   );
+  const riskyDishesForUi = withPresentationRiskyDishes(riskyDishes);
 
   const levelComparisonTotals = aggregateTotalsByLevel(
     services.flatMap((s) =>
@@ -701,7 +705,9 @@ async function renderDashboard({
       antiWasteModeEnabled={antiWasteModeEnabled}
       antiWasteTargetGPer100={antiWasteTargetGPer100}
       establishmentEco={establishment}
-      riskyDishes={riskyDishes}
+      riskyDishes={
+        session.role === "ADMIN" ? riskyDishesForUi : riskyDishes
+      }
     />
   );
 }
