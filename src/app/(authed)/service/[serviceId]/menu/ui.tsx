@@ -525,11 +525,16 @@ export function MenuEditor({
                       >
                         Casher
                       </button>
-                      onClick={() => closeCategory(cat)}
-                      className="rounded-xl border border-emerald-700 bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition duration-200 hover:scale-105 hover:bg-emerald-700 active:bg-emerald-800"
-                    >
-                      Valider
-                    </button>
+                    </div>
+                    <div className="mt-3 flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => closeCategory(cat)}
+                        className="rounded-xl border border-emerald-700 bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition duration-200 hover:scale-105 hover:bg-emerald-700 active:bg-emerald-800"
+                      >
+                        Valider
+                      </button>
+                    </div>
                   </div>
                 </div>
               );
