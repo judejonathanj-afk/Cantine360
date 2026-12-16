@@ -37,8 +37,8 @@ export function ClassCardCounters({
   }
 
   return (
-    <div className="mt-0.5">
-      <div className="grid grid-cols-4 gap-0.5">
+    <div className="mt-2">
+      <div className="grid grid-cols-4 gap-2">
       <Counter
         size="compact"
         label="Présents"

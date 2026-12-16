@@ -40,7 +40,7 @@ export function Counter({
     <div
       className={cn(
         compact
-          ? "rounded border border-zinc-200/80 bg-white px-0.5 py-px shadow-sm"
+          ? "rounded-xl border border-zinc-200/80 bg-white px-2 py-1.5 shadow-sm"
           : "rounded-2xl border-2 p-4",
         !compact && (level ? "bg-transparent" : "bg-white"),
         className ?? (!compact ? "border-zinc-200" : undefined),
@@ -50,19 +50,19 @@ export function Counter({
       <div
         className={cn(
           "font-semibold leading-snug text-black",
-          compact ? "text-[8px] leading-none text-zinc-600" : "text-base sm:text-lg",
+          compact ? "text-xs text-zinc-600" : "text-base sm:text-lg",
         )}
       >
         {label}
       </div>
-      <div className={cn("flex items-center justify-between", compact ? "mt-px gap-0.5" : "mt-3 gap-4")}>
+      <div className={cn("flex items-center justify-between", compact ? "mt-1 gap-1.5" : "mt-3 gap-4")}>
         <button
           type="button"
           onClick={dec}
           className={cn(
             "border border-zinc-300 bg-white/90 font-semibold hover:bg-white",
             compact
-              ? "h-5 w-5 rounded text-[10px]"
+              ? "h-9 w-9 rounded-lg text-base"
               : "h-12 w-12 rounded-2xl text-xl",
           )}
           aria-label={`${label} -1`}
@@ -80,7 +80,7 @@ export function Counter({
           inputMode="numeric"
           className={cn(
             "rounded-xl border border-zinc-300/80 bg-white text-center font-semibold outline-none focus:border-zinc-900",
-            compact ? "h-5 w-6 px-0 text-[11px]" : "w-28 px-3 py-3 text-xl",
+            compact ? "h-9 w-10 px-0 text-base" : "w-28 px-3 py-3 text-xl",
           )}
         />
 
@@ -90,7 +90,7 @@ export function Counter({
           className={cn(
             "bg-zinc-900 font-semibold text-white hover:bg-zinc-800",
             compact
-              ? "h-5 w-5 rounded text-[10px]"
+              ? "h-9 w-9 rounded-lg text-base"
               : "h-12 w-12 rounded-2xl text-xl",
           )}
           aria-label={`${label} +1`}

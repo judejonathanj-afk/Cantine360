@@ -74,7 +74,7 @@ export function ServiceAllergenOverview({
   );
 }
 
-const ALLERGEN_LIST_MAX_PX = 28;
+const ALLERGEN_LIST_MAX_PX = 88;
 
 function AllergenDetailList({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLUListElement>(null);
@@ -96,9 +96,9 @@ function AllergenDetailList({ children }: { children: ReactNode }) {
     <ul
       ref={ref}
       className={cn(
-        "mt-px space-y-px",
+        "mt-1 space-y-1",
         overflows
-          ? "max-h-[1.75rem] overflow-y-auto overscroll-contain pr-1 [scrollbar-gutter:stable] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-zinc-400 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-zinc-200"
+          ? "max-h-[5.5rem] overflow-y-auto overscroll-contain pr-1 [scrollbar-gutter:stable] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-zinc-400 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-zinc-200"
           : "overflow-visible",
       )}
     >
@@ -173,13 +173,13 @@ export function GroupAllergenBadge({
   }
 
   return (
-    <div className="mt-px">
-      <p className="mb-px flex items-center gap-0.5 text-left text-[9px] font-extrabold uppercase tracking-wide text-zinc-950">
-        <AlertTriangle className="h-2.5 w-2.5 shrink-0 text-amber-700" aria-hidden />
+    <div className="mt-1.5">
+      <p className="mb-1 flex items-center gap-1.5 text-left text-sm font-extrabold uppercase tracking-wide text-zinc-950">
+        <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700" aria-hidden />
         Allergies
       </p>
-      <div className="rounded border border-[#C8E86A] bg-white px-1 py-0.5 shadow-sm">
-      <p className="text-[9px] font-bold leading-none text-zinc-950">
+      <div className="rounded-xl border border-[#C8E86A] bg-white px-2.5 py-2 shadow-sm">
+      <p className="text-xs font-bold leading-snug text-zinc-950 sm:text-sm">
         {summaryParts.map((part, index) => (
           <span key={index}>
             {index > 0 ? " · " : null}
@@ -224,10 +224,10 @@ export function GroupAllergenBadge({
             return (
               <li
                 key={student.id}
-                className="rounded border border-[#C8E86A] bg-[#DFF59A] px-1 py-px text-[9px] leading-none text-zinc-800"
+                className="rounded-lg border border-[#C8E86A] bg-[#DFF59A] px-2 py-1 text-xs leading-snug text-zinc-800 sm:text-sm"
               >
                 <p className="truncate">
-                  <span className="mr-1 inline-flex rounded-full bg-black px-1 py-px text-[9px] font-extrabold text-white">
+                  <span className="mr-1.5 inline-flex rounded-full bg-black px-2 py-0.5 text-xs font-extrabold text-white sm:text-sm">
                     {formatStudentKitchenName(student.firstName, student.lastName)}
                   </span>
                   {lines.map((line, index) => (
