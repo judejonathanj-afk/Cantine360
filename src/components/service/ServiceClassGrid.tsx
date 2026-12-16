@@ -125,12 +125,12 @@ export function ServiceClassGrid({
             <div className="min-w-0">
               <h2
                 id="classes-overlay-title"
-                className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-white sm:text-2xl"
+                className="flex items-center gap-1.5 text-base font-extrabold tracking-tight text-white sm:text-lg"
               >
-                <GraduationCap className="h-7 w-7 shrink-0" strokeWidth={2.25} aria-hidden />
+                <GraduationCap className="h-5 w-5 shrink-0" strokeWidth={2.25} aria-hidden />
                 Les classes
               </h2>
-              <p className="mt-1 text-sm font-medium leading-snug text-white/85 sm:text-base">
+              <p className="mt-0.5 text-[11px] font-medium leading-snug text-white/85 sm:text-xs">
                 Saisissez les compteurs sur chaque carte, puis Enregistrer.
               </p>
             </div>
@@ -142,7 +142,7 @@ export function ServiceClassGrid({
             <button
               type="button"
               onClick={() => onOpenChange(false)}
-              className="rounded-2xl bg-[#37784a] px-8 py-2.5 text-sm font-bold text-white shadow-sm transition duration-200 hover:z-10 hover:scale-105 hover:bg-[#2f6840] active:scale-[0.98] active:bg-[#275636] motion-reduce:hover:scale-100"
+              className="rounded-xl bg-[#37784a] px-5 py-1.5 text-xs font-bold text-white shadow-sm transition duration-200 hover:z-10 hover:scale-105 hover:bg-[#2f6840] active:scale-[0.98] active:bg-[#275636] motion-reduce:hover:scale-100"
             >
               Enregistrer
             </button>
@@ -160,7 +160,7 @@ export function ServiceClassGrid({
             <div
               className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain pr-1.5 [scrollbar-gutter:stable] [&::-webkit-scrollbar]:w-2.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-zinc-400 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-zinc-100"
             >
-            <div className="grid grid-cols-1 gap-3.5 p-1 lg:grid-cols-2 lg:gap-4">
+            <div className="grid grid-cols-2 gap-1 p-0.5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {cards.map((m) => {
                 const done =
                   m.presentCount > 0 ||
@@ -173,20 +173,20 @@ export function ServiceClassGrid({
                   <article
                     key={m.groupId}
                     id={`group-${m.groupId}`}
-                    className="relative z-0 flex h-full flex-col rounded-[18px] border-2 p-3.5 shadow-sm transition duration-200 hover:z-20 hover:scale-[1.03] hover:shadow-lg motion-reduce:transform-none"
+                    className="relative z-0 flex flex-col rounded-md border p-1 shadow-sm"
                     style={{
                       backgroundColor: cardColor,
                       borderColor: cardColor,
                     }}
                   >
-                    <div className="relative flex items-center gap-2 pr-16">
-                      <p className="flex min-w-0 flex-1 items-center justify-center gap-2 truncate text-center text-base font-bold leading-none text-black">
+                    <div className="relative flex items-center gap-0.5 pr-8">
+                      <p className="flex min-w-0 flex-1 items-center justify-center gap-0.5 truncate text-center text-[10px] font-bold leading-none text-black">
                         {m.schoolName ? (
                           <span className="shrink truncate font-semibold uppercase tracking-wide text-black/70">
                             {m.schoolName}
                           </span>
                         ) : null}
-                        <span className="inline-flex shrink-0 items-center rounded-full bg-black px-2.5 py-1 text-sm font-extrabold uppercase tracking-wide text-white sm:text-base">
+                        <span className="inline-flex shrink-0 items-center rounded-full bg-black px-1 py-px text-[8px] font-extrabold uppercase tracking-wide text-white">
                           {m.groupName}
                           <span className="mx-1.5 font-semibold text-white/50">·</span>
                           {schoolLevelLabelFr(m.level)}
@@ -194,7 +194,7 @@ export function ServiceClassGrid({
                       </p>
                       <span
                         className={[
-                          "absolute right-0 top-1/2 -translate-y-1/2 rounded-full px-2 py-1 text-sm font-semibold",
+                          "absolute right-0 top-1/2 -translate-y-1/2 rounded-full px-1 py-px text-[8px] font-semibold",
                           done
                             ? "bg-emerald-50 text-emerald-800"
                             : "bg-white/70 text-zinc-800",
@@ -204,7 +204,7 @@ export function ServiceClassGrid({
                       </span>
                     </div>
 
-                    <div className="min-h-0 flex-1">
+                    <div className="min-h-0">
                       <GroupAllergenBadge groupSummary={m.groupSummary} hasMenu={hasMenu} />
                     </div>
 

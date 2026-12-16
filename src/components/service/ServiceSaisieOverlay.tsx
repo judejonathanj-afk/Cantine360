@@ -74,21 +74,21 @@ export function ServiceSaisieOverlay({
           role="dialog"
           aria-modal="true"
           aria-labelledby={labelledBy}
-          className="absolute inset-0 z-10 flex h-full min-h-0 w-full flex-col overflow-hidden overscroll-contain pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))]"
+          className="absolute inset-0 z-10 flex h-full min-h-0 w-full flex-col overflow-hidden overscroll-contain pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-[max(0.5rem,env(safe-area-inset-top))]"
         >
           {chrome ? (
-            <div className="shrink-0 px-3 sm:px-4">{chrome}</div>
+            <div className="shrink-0 px-2 sm:px-3">{chrome}</div>
           ) : null}
           <div
             className={cn(
-              "relative z-10 mt-2 flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain",
+              "relative z-10 mt-1 flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain",
               className,
             )}
           >
             {children}
           </div>
           {footer ? (
-            <div className="mt-2 shrink-0 px-3 sm:px-4">{footer}</div>
+            <div className="mt-1 shrink-0 px-2 sm:px-3">{footer}</div>
           ) : null}
         </div>
       ) : (

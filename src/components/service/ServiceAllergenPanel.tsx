@@ -9,7 +9,6 @@ import { AlertTriangle } from "lucide-react";
 import { ServiceInsightCard } from "@/components/service/ServiceInsightCard";
 import { formatStudentKitchenName } from "@/lib/studentDisplayName";
 import { cn } from "@/lib/utils";
-import { DIET_KEYS, DIET_META, studentHasAnyDiet } from "@/lib/dietaryRegime";
 
 export function ServiceAllergenOverview({
   summary,
@@ -75,7 +74,7 @@ export function ServiceAllergenOverview({
   );
 }
 
-const ALLERGEN_LIST_MAX_PX = 320;
+const ALLERGEN_LIST_MAX_PX = 28;
 
 function AllergenDetailList({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLUListElement>(null);
@@ -97,9 +96,9 @@ function AllergenDetailList({ children }: { children: ReactNode }) {
     <ul
       ref={ref}
       className={cn(
-        "mt-3 space-y-2.5",
+        "mt-px space-y-px",
         overflows
-          ? "max-h-[20rem] overflow-y-auto overscroll-contain pr-2 [scrollbar-gutter:stable] [&::-webkit-scrollbar]:w-3 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-zinc-400 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-zinc-200"
+          ? "max-h-[1.75rem] overflow-y-auto overscroll-contain pr-1 [scrollbar-gutter:stable] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-zinc-400 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-zinc-200"
           : "overflow-visible",
       )}
     >
@@ -122,7 +121,8 @@ export function GroupAllergenBadge({
   const detailRows = students.filter(
     (student) =>
       student.allergens.length > 0 ||
-      studentHasAnyDiet(student) ||
+      student.noPork ||
+      student.vegetarian ||
       student.affectedByMenu ||
       student.dietAffectedByMenu,
   );
@@ -139,12 +139,8 @@ export function GroupAllergenBadge({
       student.affectedDishes.length > 0 ||
       student.dietDishes.length > 0,
   ).length;
-  const dietCounts = Object.fromEntries(
-    DIET_KEYS.map((key) => [
-      key,
-      detailRows.filter((student) => student[key]).length,
-    ]),
-  ) as Record<(typeof DIET_KEYS)[number], number>;
+  const noPorkCount = detailRows.filter((student) => student.noPork).length;
+  const vegetarianCount = detailRows.filter((student) => student.vegetarian).length;
 
   const summaryParts: ReactNode[] = [
     `${detailRows.length} élève${detailRows.length > 1 ? "s" : ""} concerné${detailRows.length > 1 ? "s" : ""}`,
@@ -157,22 +153,33 @@ export function GroupAllergenBadge({
       `${menuCount} concerné${menuCount > 1 ? "s" : ""} par le menu`,
     );
   }
-  for (const key of DIET_KEYS) {
-    if (dietCounts[key] > 0) {
-      summaryParts.push(
-        `${dietCounts[key]} ${dietCounts[key] > 1 ? DIET_META[key].labelPlural : DIET_META[key].label.toLowerCase()}`,
-      );
-    }
+  if (noPorkCount > 0) {
+    summaryParts.push(
+      <>
+        {noPorkCount}{" "}
+        <span className="text-yellow-500">sans porc</span>
+      </>,
+    );
+  }
+  if (vegetarianCount > 0) {
+    summaryParts.push(
+      <>
+        {vegetarianCount}{" "}
+        <span className="text-green-600">
+          végétarien{vegetarianCount > 1 ? "s" : ""}
+        </span>
+      </>,
+    );
   }
 
   return (
-    <div className="mt-2">
-      <p className="mb-2 flex items-center gap-2 text-left text-lg font-extrabold text-zinc-950 sm:text-xl">
-        <AlertTriangle className="h-6 w-6 shrink-0 text-amber-700" aria-hidden />
-        Allergies et régimes
+    <div className="mt-px">
+      <p className="mb-px flex items-center gap-0.5 text-left text-[9px] font-extrabold uppercase tracking-wide text-zinc-950">
+        <AlertTriangle className="h-2.5 w-2.5 shrink-0 text-amber-700" aria-hidden />
+        Allergies
       </p>
-      <div className="rounded-2xl border-2 border-[#C8E86A] bg-white px-4 py-4 shadow-sm ring-1 ring-[#C8E86A]/40">
-      <p className="text-lg font-bold leading-snug text-zinc-950">
+      <div className="rounded border border-[#C8E86A] bg-white px-1 py-0.5 shadow-sm">
+      <p className="text-[9px] font-bold leading-none text-zinc-950">
         {summaryParts.map((part, index) => (
           <span key={index}>
             {index > 0 ? " · " : null}
@@ -193,11 +200,16 @@ export function GroupAllergenBadge({
                   : `à ne pas servir : ${student.allergens.join(", ")}.`,
               });
             }
-            for (const key of DIET_KEYS) {
-              if (!student[key]) continue;
+            if (student.noPork) {
               lines.push({
-                key,
-                content: `${DIET_META[key].label} — ${DIET_META[key].kitchenHint}`,
+                key: "no-pork",
+                content: <span className="text-yellow-500">sans porc</span>,
+              });
+            }
+            if (student.vegetarian) {
+              lines.push({
+                key: "vegetarian",
+                content: <span className="text-green-600">végétarien</span>,
               });
             }
             const dishes = [
@@ -206,27 +218,25 @@ export function GroupAllergenBadge({
             if (dishes.length > 0) {
               lines.push({
                 key: "dishes",
-                content: `plats à ne pas servir / à adapter : ${dishes.join(", ")}.`,
+                content: dishes.join(", "),
               });
             }
             return (
               <li
                 key={student.id}
-                className="rounded-xl border-2 border-[#C8E86A] bg-[#DFF59A] px-3 py-2.5 text-lg leading-snug text-zinc-800"
+                className="rounded border border-[#C8E86A] bg-[#DFF59A] px-1 py-px text-[9px] leading-none text-zinc-800"
               >
-                <p>
-                  <span className="mr-1.5 inline-flex rounded-full bg-black px-3 py-1 text-lg font-extrabold text-white">
+                <p className="truncate">
+                  <span className="mr-1 inline-flex rounded-full bg-black px-1 py-px text-[9px] font-extrabold text-white">
                     {formatStudentKitchenName(student.firstName, student.lastName)}
                   </span>
-                  {lines[0] ? (
-                    <span className="font-bold text-zinc-950">{lines[0].content}</span>
-                  ) : null}
+                  {lines.map((line, index) => (
+                    <span key={line.key} className="font-semibold text-zinc-950">
+                      {index > 0 ? " · " : null}
+                      {line.content}
+                    </span>
+                  ))}
                 </p>
-                {lines.slice(1).map((line) => (
-                  <p key={line.key} className="mt-0.5 font-bold text-zinc-950">
-                    {line.content}
-                  </p>
-                ))}
               </li>
             );
           })}
