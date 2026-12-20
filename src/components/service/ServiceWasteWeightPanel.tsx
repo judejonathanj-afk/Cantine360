@@ -8,6 +8,7 @@ import {
   GraduationCap,
   Scale,
   Trash2,
+  X,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -399,17 +400,38 @@ export function ServiceWasteWeightPanel({
         fillViewport
         className="mx-auto w-full max-w-6xl"
         chrome={
-          <div>
-            <h2
-              id="poids-dechets-overlay-title"
-              className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-white sm:text-2xl"
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h2
+                id="poids-dechets-overlay-title"
+                className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-white sm:text-2xl"
+              >
+                <Trash2 className="h-7 w-7 shrink-0" strokeWidth={2.25} aria-hidden />
+                Les déchets
+              </h2>
+              <p className="mt-1 text-sm font-medium leading-snug text-white/85 sm:text-base">
+                Après le repas, saisissez le poids des bacs en grammes (maternelle et primaire).
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setPanelOpen(false)}
+              aria-label="Fermer"
+              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-white ring-1 ring-white/25 transition hover:bg-white/25"
             >
-              <Trash2 className="h-7 w-7 shrink-0" strokeWidth={2.25} aria-hidden />
-              Les déchets
-            </h2>
-            <p className="mt-1 text-sm font-medium leading-snug text-white/85 sm:text-base">
-              Après le repas, saisissez le poids des bacs en grammes (maternelle et primaire).
-            </p>
+              <X className="h-6 w-6" strokeWidth={2.5} aria-hidden />
+            </button>
+          </div>
+        }
+        footer={
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => setPanelOpen(false)}
+              className="rounded-2xl bg-[#37784a] px-8 py-2.5 text-sm font-bold text-white shadow-sm transition duration-200 hover:z-10 hover:scale-105 hover:bg-[#2f6840] active:scale-[0.98] active:bg-[#275636] motion-reduce:hover:scale-100"
+            >
+              {savedAck && !dirty ? "Retour au service" : "Fermer"}
+            </button>
           </div>
         }
       >
