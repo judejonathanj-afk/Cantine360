@@ -24,6 +24,9 @@ import { WASTE_SAVED_EVENT } from "@/components/service/ServiceAntiWasteInsightP
 import { ServiceEndFicheCard } from "@/components/service/ServiceEndFicheCard";
 import { isServiceWeighComplete } from "@/lib/serviceWeighComplete";
 import { schoolLevelLabelFr } from "@/lib/schoolLevel";
+import { totalWasteFromLevels } from "@/lib/serviceWasteByLevel";
+import { buildEndOfServiceBilanTips } from "@/lib/antiWasteEndOfServiceBilan";
+import { buildTomorrowKitchenOrder } from "@/lib/tomorrowKitchenOrder";
 
 type ClassCount = {
   groupId: string;
@@ -43,6 +46,9 @@ type Props = {
   classCounts?: ClassCount[];
   initialWasteWeightMaternelleG?: number | null;
   initialWasteWeightPrimaireG?: number | null;
+  targetGPer100?: number | null;
+  mainLabels?: string[];
+  allLabels?: string[];
 };
 
 type WasteSavedDetail = {
@@ -60,6 +66,9 @@ export function EndServiceButton({
   classCounts = [],
   initialWasteWeightMaternelleG = null,
   initialWasteWeightPrimaireG = null,
+  targetGPer100 = null,
+  mainLabels = [],
+  allLabels = [],
 }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -151,17 +160,53 @@ export function EndServiceButton({
 
   const effectiveCounts = classCounts.length > 0 ? classCounts : remoteCounts;
 
-  const servedByLevel = useMemo(() => {
+  const liveTotals = useMemo(() => {
     const rows = overlayQueuedCounts(effectiveCounts, queued);
+    const servedMaternelle = rows
+      .filter((row) => row.level === "MATERNELLE")
+      .reduce((sum, row) => sum + row.servedCount, 0);
+    const servedPrimaire = rows
+      .filter((row) => row.level === "PRIMAIRE")
+      .reduce((sum, row) => sum + row.servedCount, 0);
     return {
-      MATERNELLE: rows
-        .filter((row) => row.level === "MATERNELLE")
-        .reduce((sum, row) => sum + row.servedCount, 0),
-      PRIMAIRE: rows
-        .filter((row) => row.level === "PRIMAIRE")
-        .reduce((sum, row) => sum + row.servedCount, 0),
+      servedMaternelle,
+      servedPrimaire,
+      served: servedMaternelle + servedPrimaire,
+      rab: rows.reduce((sum, row) => sum + row.rabCount, 0),
+      refused: rows.reduce((sum, row) => sum + row.refusedCount, 0),
     };
   }, [effectiveCounts, queued]);
+  const servedByLevel = {
+    MATERNELLE: liveTotals.servedMaternelle,
+    PRIMAIRE: liveTotals.servedPrimaire,
+  };
+  const wasteTotalG =
+    totalWasteFromLevels(waste.MATERNELLE, waste.PRIMAIRE) ?? 0;
+  const gramsPer100Today =
+    liveTotals.served > 0 && wasteTotalG > 0
+      ? (wasteTotalG / liveTotals.served) * 100
+      : null;
+  const bilanTips =
+    wasteTotalG > 0
+      ? buildEndOfServiceBilanTips({
+          wasteWeightG: wasteTotalG,
+          served: liveTotals.served,
+          rab: liveTotals.rab,
+          refused: liveTotals.refused,
+          targetGPer100,
+          mainLabels,
+          allLabels,
+        })
+      : [];
+  const tomorrowOrder =
+    wasteTotalG > 0
+      ? buildTomorrowKitchenOrder({
+          currentMainLabels: mainLabels,
+          currentMenuLabels: allLabels,
+          gramsPer100Today,
+          targetGPer100,
+        })
+      : null;
 
   const showFiche = banner && Boolean(serviceId);
   const weighNeeds = [
@@ -223,7 +268,7 @@ export function EndServiceButton({
   return (
     <>
       {banner ? (
-        <div className={cn("flex w-full max-w-xl flex-col items-center", className)}>
+        <div className={cn("flex w-full max-w-2xl flex-col items-center", className)}>
           <div className="flex w-fit max-w-full flex-col gap-3 rounded-[28px] bg-[#0d3b2e] px-4 py-3.5 shadow-[0_12px_32px_rgba(13,59,46,0.28)] transition-transform duration-200 ease-out hover:z-10 hover:scale-[1.02] motion-reduce:transition-none motion-reduce:hover:scale-100 sm:flex-row sm:items-center sm:gap-6 sm:px-5">
             <div className="flex min-w-0 items-center gap-3">
               <span
@@ -257,6 +302,8 @@ export function EndServiceButton({
                 wasteMaternelleG={waste.MATERNELLE ?? 0}
                 wastePrimaireG={waste.PRIMAIRE ?? 0}
                 confirming={confirming}
+                bilanTips={bilanTips}
+                tomorrowOrder={tomorrowOrder}
                 onConfirm={() => void closeService()}
               />
             </div>

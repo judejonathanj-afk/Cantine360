@@ -3,6 +3,9 @@
 import { Check, ChefHat, Scale } from "lucide-react";
 import { formatKgFromGrams } from "@/lib/serviceGrammage";
 import { cn } from "@/lib/utils";
+import type { EndOfServiceBilanTip } from "@/lib/antiWasteEndOfServiceBilan";
+import type { TomorrowKitchenOrder } from "@/lib/tomorrowKitchenOrder";
+import { AntiWasteEndOfServiceBilan } from "@/components/service/AntiWasteEndOfServiceBilan";
 
 const nf = new Intl.NumberFormat("fr-FR");
 
@@ -46,6 +49,8 @@ export function ServiceEndFicheCard({
   onConfirm,
   confirming = false,
   className,
+  bilanTips = [],
+  tomorrowOrder = null,
 }: {
   servedMaternelle: number;
   servedPrimaire: number;
@@ -54,6 +59,8 @@ export function ServiceEndFicheCard({
   onConfirm: () => void;
   confirming?: boolean;
   className?: string;
+  bilanTips?: EndOfServiceBilanTip[];
+  tomorrowOrder?: TomorrowKitchenOrder | null;
 }) {
   const rows = [
     {
@@ -71,7 +78,7 @@ export function ServiceEndFicheCard({
   return (
     <div
       className={cn(
-        "w-full max-w-xl rounded-[28px] border border-[#ece7d8] bg-white p-5 shadow-[0_18px_50px_rgba(25,54,45,0.12)] sm:p-7",
+        "w-full max-w-2xl rounded-[28px] border border-[#ece7d8] bg-white p-5 shadow-[0_18px_50px_rgba(25,54,45,0.12)] sm:p-7",
         className,
       )}
     >
@@ -139,6 +146,12 @@ export function ServiceEndFicheCard({
           );
         })}
       </div>
+
+      {bilanTips.length > 0 || tomorrowOrder ? (
+        <div className="mt-5">
+          <AntiWasteEndOfServiceBilan tips={bilanTips} order={tomorrowOrder} />
+        </div>
+      ) : null}
 
       <button
         type="button"

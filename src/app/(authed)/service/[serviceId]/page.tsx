@@ -222,6 +222,13 @@ export default async function ServicePage({
           }))}
           initialWasteWeightMaternelleG={service.wasteWeightMaternelleG}
           initialWasteWeightPrimaireG={service.wasteWeightPrimaireG}
+          targetGPer100={antiWaste.antiWasteTargetGPer100}
+          mainLabels={menuItems
+            .filter((i) => i.category === "MAIN" && i.label.trim())
+            .map((i) => i.label)}
+          allLabels={menuItems
+            .filter((i) => i.label.trim())
+            .map((i) => i.label)}
         />
       </div>
     </div>

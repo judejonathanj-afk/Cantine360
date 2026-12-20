@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Baby,
   ChevronDown,
@@ -21,11 +21,6 @@ import {
   removeQueuedWaste,
 } from "@/lib/offlineWasteQueue";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
-import { useQueuedMetrics } from "@/hooks/useQueuedMetrics";
-import { overlayQueuedCounts } from "@/lib/mergeQueuedMetrics";
-import { buildEndOfServiceBilanTips } from "@/lib/antiWasteEndOfServiceBilan";
-import { buildTomorrowKitchenOrder } from "@/lib/tomorrowKitchenOrder";
-import { AntiWasteEndOfServiceBilan } from "@/components/service/AntiWasteEndOfServiceBilan";
 import { ServiceSaisieOverlay } from "@/components/service/ServiceSaisieOverlay";
 import { WASTE_SAVED_EVENT } from "@/components/service/ServiceAntiWasteInsightPanel";
 import { cn } from "@/lib/utils";
@@ -76,14 +71,6 @@ export function ServiceWasteWeightPanel({
   initialWasteWeightG,
   initialWasteWeightMaternelleG,
   initialWasteWeightPrimaireG,
-  antiWasteModeEnabled = false,
-  servedCount = 0,
-  rabCount = 0,
-  refusedCount = 0,
-  classCounts,
-  targetGPer100 = null,
-  mainLabels = [],
-  allLabels = [],
   className,
 }: {
   serviceId: string;
@@ -108,18 +95,6 @@ export function ServiceWasteWeightPanel({
   className?: string;
 }) {
   const online = useOnlineStatus();
-  const queued = useQueuedMetrics(serviceId);
-  const liveTotals = useMemo(() => {
-    if (!classCounts || classCounts.length === 0) {
-      return { servedCount, rabCount, refusedCount };
-    }
-    const rows = overlayQueuedCounts(classCounts, queued);
-    return {
-      servedCount: rows.reduce((sum, row) => sum + row.servedCount, 0),
-      rabCount: rows.reduce((sum, row) => sum + row.rabCount, 0),
-      refusedCount: rows.reduce((sum, row) => sum + row.refusedCount, 0),
-    };
-  }, [classCounts, queued, servedCount, rabCount, refusedCount]);
   const initialLevels = (): LevelWeights => {
     const mat = initialWasteWeightMaternelleG ?? null;
     const prim = initialWasteWeightPrimaireG ?? null;
@@ -289,31 +264,6 @@ export function ServiceWasteWeightPanel({
   }, [online, serviceId, invalidMat, invalidPrim, parsedMat, parsedPrim]);
 
   const parsedTotal = totalWasteFromLevels(parsedMat, parsedPrim);
-
-  const gramsPer100Today =
-    liveTotals.servedCount > 0 && totalSaved > 0
-      ? (totalSaved / liveTotals.servedCount) * 100
-      : null;
-  const showBilan = totalSaved > 0;
-  const bilanTips = showBilan
-    ? buildEndOfServiceBilanTips({
-          wasteWeightG: totalSaved,
-          served: liveTotals.servedCount,
-          rab: liveTotals.rabCount,
-          refused: liveTotals.refusedCount,
-          targetGPer100,
-          mainLabels,
-          allLabels,
-        })
-    : [];
-  const tomorrowOrder = showBilan
-    ? buildTomorrowKitchenOrder({
-        currentMainLabels: mainLabels,
-        currentMenuLabels: allLabels,
-        gramsPer100Today,
-        targetGPer100,
-      })
-    : null;
 
   const statusMessage = invalidMat || invalidPrim ? (
     "Saisissez un nombre de grammes valide"
@@ -540,12 +490,6 @@ export function ServiceWasteWeightPanel({
         </div>
       </div>
             </div>
-
-            {bilanTips.length > 0 || tomorrowOrder ? (
-              <div className="mt-3">
-                <AntiWasteEndOfServiceBilan tips={bilanTips} order={tomorrowOrder} />
-              </div>
-            ) : null}
         </div>
       </ServiceSaisieOverlay>
 
