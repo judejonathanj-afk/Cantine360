@@ -97,10 +97,9 @@ export function buildTomorrowKitchenOrder(input: {
 
   return {
     tone: "info",
-    kicker: "Consigne du service",
-    headline: dish ? `« ${dish} » aujourd’hui` : "Adapter les portions",
-    action:
-      "Portions plus petites en maternelle, normales en primaire, encourager le RAB, peser en fin de service.",
+    kicker: "Consigne pour demain",
+    headline: dish ? `« ${dish} » demain` : "Adapter les portions demain",
+    action: cut,
     dishLabel: dish,
   };
 }

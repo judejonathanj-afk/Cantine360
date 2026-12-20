@@ -47,6 +47,13 @@ type LevelWeights = {
   PRIMAIRE: number | null;
 };
 
+function hasPositiveWaste(levels: LevelWeights): boolean {
+  return (
+    (levels.MATERNELLE != null && levels.MATERNELLE > 0) ||
+    (levels.PRIMAIRE != null && levels.PRIMAIRE > 0)
+  );
+}
+
 const LEVEL_PANEL: Record<
   SchoolLevel,
   { shell: string; icon: typeof Baby; iconWrap: string }
@@ -131,7 +138,7 @@ export function ServiceWasteWeightPanel({
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error" | "offline">(
     "idle",
   );
-  const [savedAck, setSavedAck] = useState(false);
+  const [savedAck, setSavedAck] = useState(() => hasPositiveWaste(initialLevels()));
   const [panelOpen, setPanelOpen] = useState(false);
 
   const parsedMat = parseGramsInput(matInput);
@@ -162,7 +169,7 @@ export function ServiceWasteWeightPanel({
       setMatInput(gramsToInput(next.MATERNELLE));
       setPrimInput(gramsToInput(next.PRIMAIRE));
       setStatus("offline");
-      setSavedAck(false);
+      setSavedAck(hasPositiveWaste(next));
       return;
     }
     const next = initialLevels();
@@ -170,7 +177,7 @@ export function ServiceWasteWeightPanel({
     setMatInput(gramsToInput(next.MATERNELLE));
     setPrimInput(gramsToInput(next.PRIMAIRE));
     setStatus("idle");
-    setSavedAck(false);
+    setSavedAck(hasPositiveWaste(next));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reset on service / props change
   }, [
     serviceId,
@@ -199,7 +206,6 @@ export function ServiceWasteWeightPanel({
       setSaved({ MATERNELLE: parsedMat, PRIMAIRE: parsedPrim });
       setStatus("offline");
       setSavedAck(true);
-      setPanelOpen(false);
       window.dispatchEvent(
         new CustomEvent(WASTE_SAVED_EVENT, {
           detail: {
@@ -224,7 +230,6 @@ export function ServiceWasteWeightPanel({
         setSaved({ MATERNELLE: parsedMat, PRIMAIRE: parsedPrim });
         setStatus("offline");
         setSavedAck(true);
-        setPanelOpen(false);
         window.dispatchEvent(
           new CustomEvent(WASTE_SAVED_EVENT, {
             detail: {
@@ -253,7 +258,6 @@ export function ServiceWasteWeightPanel({
       setPrimInput(gramsToInput(next.PRIMAIRE));
       setStatus("saved");
       setSavedAck(true);
-      setPanelOpen(false);
       window.dispatchEvent(
         new CustomEvent(WASTE_SAVED_EVENT, {
           detail: {
@@ -270,7 +274,6 @@ export function ServiceWasteWeightPanel({
       setSaved({ MATERNELLE: parsedMat, PRIMAIRE: parsedPrim });
       setStatus("offline");
       setSavedAck(true);
-      setPanelOpen(false);
       window.dispatchEvent(
         new CustomEvent(WASTE_SAVED_EVENT, {
           detail: {
@@ -290,9 +293,9 @@ export function ServiceWasteWeightPanel({
     liveTotals.servedCount > 0 && totalSaved > 0
       ? (totalSaved / liveTotals.servedCount) * 100
       : null;
-  const bilanTips =
-    savedAck && totalSaved > 0
-      ? buildEndOfServiceBilanTips({
+  const showBilan = totalSaved > 0;
+  const bilanTips = showBilan
+    ? buildEndOfServiceBilanTips({
           wasteWeightG: totalSaved,
           served: liveTotals.servedCount,
           rab: liveTotals.rabCount,
@@ -301,8 +304,8 @@ export function ServiceWasteWeightPanel({
           mainLabels,
           allLabels,
         })
-      : [];
-  const tomorrowOrder = savedAck
+    : [];
+  const tomorrowOrder = showBilan
     ? buildTomorrowKitchenOrder({
         currentMainLabels: mainLabels,
         currentMenuLabels: allLabels,
@@ -393,22 +396,25 @@ export function ServiceWasteWeightPanel({
         open={panelOpen}
         onClose={() => setPanelOpen(false)}
         labelledBy="poids-dechets-overlay-title"
-        className="max-w-6xl"
+        fillViewport
+        className="mx-auto w-full max-w-6xl"
+        chrome={
+          <div>
+            <h2
+              id="poids-dechets-overlay-title"
+              className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-white sm:text-2xl"
+            >
+              <Trash2 className="h-7 w-7 shrink-0" strokeWidth={2.25} aria-hidden />
+              Les déchets
+            </h2>
+            <p className="mt-1 text-sm font-medium leading-snug text-white/85 sm:text-base">
+              Après le repas, saisissez le poids des bacs en grammes (maternelle et primaire).
+            </p>
+          </div>
+        }
       >
-        <div className="mb-2 px-1">
-          <h2
-            id="poids-dechets-overlay-title"
-            className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-white sm:text-2xl"
-          >
-            <Trash2 className="h-7 w-7 shrink-0" strokeWidth={2.25} aria-hidden />
-            Les déchets
-          </h2>
-          <p className="mt-1 text-sm font-medium leading-snug text-white/85 sm:text-base">
-            Après le repas, saisissez le poids des bacs en grammes (maternelle et primaire).
-          </p>
-        </div>
-        <div className="flex min-h-0 max-h-[90vh] flex-col gap-3 rounded-[24px] border border-zinc-200/80 bg-[#d6ef98] p-2.5 shadow-[0_24px_60px_rgba(24,24,27,0.28)] sm:p-3">
-    <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-md">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-[24px] border border-zinc-200/80 bg-[#d6ef98] p-2.5 shadow-[0_24px_60px_rgba(24,24,27,0.28)] sm:p-3">
+            <div className="rounded-2xl border border-zinc-200 bg-white shadow-md">
       <div className="flex items-center gap-3 bg-[#1e2a3a] px-4 py-4 text-white sm:px-5">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/20">
           <Trash2 className="h-5 w-5" aria-hidden />
@@ -490,28 +496,34 @@ export function ServiceWasteWeightPanel({
         <p className="flex items-center justify-center gap-1.5 pb-1 text-center text-sm font-semibold text-zinc-800">
           {statusMessage}
         </p>
+
+        <div className="flex flex-col items-end gap-2 pt-1">
+          {savedAck && !dirty ? (
+            <p className="w-full text-center text-base font-bold text-emerald-800" role="status">
+              Déchets enregistrés
+            </p>
+          ) : null}
+          <button
+            type="button"
+            disabled={!canSave}
+            onClick={() => void save()}
+            className="rounded-2xl bg-[#37784a] px-8 py-2.5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(55,120,74,0.35)] transition duration-200 hover:z-10 hover:scale-105 hover:bg-[#2f6840] active:scale-[0.98] active:bg-[#275636] disabled:cursor-not-allowed disabled:bg-[#37784a]/55 disabled:text-white disabled:shadow-none disabled:hover:scale-100 motion-reduce:hover:scale-100"
+          >
+            {status === "saving"
+              ? "Enregistrement…"
+              : savedAck && !dirty
+                ? "Enregistré"
+                : "Enregistrer"}
+          </button>
+        </div>
       </div>
-    </div>
+            </div>
 
-    <div className="flex flex-col items-end gap-2">
-      {savedAck && !dirty ? (
-        <p className="w-full text-center text-base font-bold text-emerald-800" role="status">
-          Déchets enregistrés
-        </p>
-      ) : null}
-      <button
-        type="button"
-        disabled={!canSave}
-        onClick={() => void save()}
-        className="rounded-2xl bg-[#37784a] px-8 py-2.5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(55,120,74,0.35)] transition duration-200 hover:z-10 hover:scale-105 hover:bg-[#2f6840] active:scale-[0.98] active:bg-[#275636] disabled:bg-[#37784a] disabled:text-white disabled:opacity-100 motion-reduce:hover:scale-100"
-      >
-        {status === "saving" ? "Enregistrement…" : "Enregistrer"}
-      </button>
-    </div>
-
-    {bilanTips.length > 0 || tomorrowOrder ? (
-      <AntiWasteEndOfServiceBilan tips={bilanTips} order={tomorrowOrder} />
-    ) : null}
+            {bilanTips.length > 0 || tomorrowOrder ? (
+              <div className="mt-3">
+                <AntiWasteEndOfServiceBilan tips={bilanTips} order={tomorrowOrder} />
+              </div>
+            ) : null}
         </div>
       </ServiceSaisieOverlay>
 

@@ -5,9 +5,11 @@ import { cn } from "@/lib/utils";
 export function TomorrowKitchenOrderCard({
   order,
   className,
+  hideKicker = false,
 }: {
   order: TomorrowKitchenOrder;
   className?: string;
+  hideKicker?: boolean;
 }) {
   return (
     <div
@@ -20,10 +22,17 @@ export function TomorrowKitchenOrderCard({
         className,
       )}
     >
-      <p className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-zinc-600">
-        <ChefHat className="size-4" aria-hidden />
-        {order.kicker}
-      </p>
+      {hideKicker ? (
+        <p className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-zinc-600">
+          <ChefHat className="size-4" aria-hidden />
+          Plat du service
+        </p>
+      ) : (
+        <p className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-zinc-600">
+          <ChefHat className="size-4" aria-hidden />
+          {order.kicker}
+        </p>
+      )}
       <p className="mt-1.5 font-display text-xl font-extrabold leading-tight tracking-tight text-zinc-950 sm:text-2xl">
         {order.headline}
       </p>

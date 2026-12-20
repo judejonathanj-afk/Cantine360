@@ -30,6 +30,15 @@ describe("buildTomorrowKitchenOrder", () => {
     expect(order.action).toContain("15");
   });
 
+  it("après pesée sans g / 100, consigne demain (pas aujourd’hui)", () => {
+    const order = buildTomorrowKitchenOrder({
+      currentMainLabels: ["lasagne"],
+    });
+    expect(order.headline.toLowerCase()).toContain("demain");
+    expect(order.headline.toLowerCase()).not.toContain("aujourd");
+    expect(order.action).toContain("15");
+  });
+
   it("tient les portions sous l’objectif", () => {
     const order = buildTomorrowKitchenOrder({
       currentMainLabels: ["Poulet"],

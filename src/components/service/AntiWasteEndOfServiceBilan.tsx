@@ -26,9 +26,15 @@ export function AntiWasteEndOfServiceBilan({
           Consigne pour demain
         </p>
       </div>
-      {order ? <TomorrowKitchenOrderCard order={order} className="mt-3" /> : null}
+      {order ? (
+        <TomorrowKitchenOrderCard
+          order={order}
+          hideKicker
+          className="mt-3"
+        />
+      ) : null}
       {tips.length > 0 ? (
-      <ol className="mt-3 list-decimal space-y-3 pl-5 text-[15px] font-semibold leading-relaxed text-zinc-900 marker:font-bold marker:text-emerald-800 sm:text-base">
+      <ol className="mt-3 list-decimal space-y-2 pl-5 text-[15px] font-semibold leading-snug text-zinc-900 marker:font-bold marker:text-emerald-800 sm:text-base">
         {tips.map((tip, i) => (
           <li
             key={i}
